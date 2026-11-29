@@ -324,7 +324,7 @@ const skycal={ctl:[{k:"y",type:"seg",opts:["",""],v:0},{k:"mo",type:"range",min:
  draw(g,s){const td=this._today||(this.prep(),this._today),yr=td.y+s.y,cells=grid(yr),c=cells[s.mo],w=c.bestYmd?win(c.bestYmd):null;this.info={yr,c,w};
   if(!g.canvas._lnClick){g.canvas._lnClick=1;g.canvas.style.cursor="pointer";g.canvas.addEventListener("click",e=>{const b=g.canvas.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H,i=Math.floor((x-CX0)/CW);
     if(y>392||i<0||i>11)return;const rg=g.canvas.parentNode&&g.canvas.parentNode.querySelector(".figctl input[type=range]");if(rg){rg.value=i;rg.dispatchEvent(new Event("input"));}});}
-  panel(g);T(g,"Milky Way core from Atlanta, "+yr,CX0,52,30,K.ink,{w:800});T(g,"Longest dark window each month (core above 10°, moon out of the way)",CX0,84,22,K.mute);
+  panel(g);T(g,"Milky Way core from Atlanta, "+yr,CX0,52,30,K.ink,{w:800});T(g,"Best night each month (core above 10°, dark sky, moon down or thin)",CX0,84,22,K.mute);
   cells.forEach((m,i)=>{const x=CX0+i*CW,on=i===s.mo,h=m.minutes/400*180,isT=yr===td.y&&i===td.m-1;
     if(on){g.fillStyle="#1f2430";rr(g,x+2,100,CW-4,270,8);g.fill();g.strokeStyle=K.ink;g.lineWidth=2;g.stroke();}
     if(m.minutes){g.fillStyle=on?K.gold:rgba(K.gold,.62);rr(g,x+CW/2-21,322-h,42,h,5);g.fill();if(on)T(g,dur(m.minutes),x+CW/2,314-h,21,K.gold,{a:"center",w:800});}

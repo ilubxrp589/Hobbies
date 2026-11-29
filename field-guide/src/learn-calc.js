@@ -210,26 +210,30 @@
     for (var k = 0; k < bestN; k++) {
       if (moonAltDeg(new Date(start.getTime() + k * step * 60000), lat, lon) > 0) upSteps++;
     }
-    var mid = new Date((start.getTime() + end.getTime()) / 2);
-    return { start: start, end: end, minutes: bestN * step, moonIllum: moonIllum(mid), moonUpMinutes: upSteps * step };
+    var mid = new Date((start.getTime() + end.getTime()) / 2), illum = moonIllum(mid);
+    // moon-free minutes: the moon is below the horizon, or under 25% lit (then the whole window counts)
+    return { start: start, end: end, minutes: bestN * step, moonIllum: illum, moonUpMinutes: upSteps * step,
+      moonFreeMinutes: illum < 0.25 ? bestN * step : (bestN - upSteps) * step };
   }
 
   // A night counts as dark enough when the moon is under 25% lit, OR it is below the horizon for
-  // more than half of the core window. Each month reports its longest qualifying window
-  // (ties go to the dimmer moon); minutes 0 and bestYmd null when no night qualifies.
+  // more than half of the core window. Each month reports the qualifying night with the most
+  // moon-free dark minutes (core up, astronomically dark, moon down or under 25% lit); ties go to
+  // the longer window, then the dimmer moon. minutes 0 and bestYmd null when no night qualifies.
   function monthGrid(year, opts) {
     var out = [];
     for (var m = 1; m <= 12; m++) {
       var days = new Date(Date.UTC(year, m, 0)).getUTCDate();
-      var best = { month: m, bestYmd: null, minutes: 0, moonIllum: 0 };
+      var best = { month: m, bestYmd: null, minutes: 0, moonIllum: 0, moonFreeMinutes: 0 };
       for (var d = 1; d <= days; d++) {
         var ymd = year + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d;
         var w = coreWindow(ymd, opts);
         if (!w) continue;
         if (!(w.moonIllum < 0.25 || w.moonUpMinutes < w.minutes / 2)) continue;
-        if (w.minutes > best.minutes || (w.minutes === best.minutes && w.moonIllum < best.moonIllum)) {
-          best = { month: m, bestYmd: ymd, minutes: w.minutes, moonIllum: w.moonIllum };
-        }
+        var better = !best.bestYmd || w.moonFreeMinutes > best.moonFreeMinutes ||
+          (w.moonFreeMinutes === best.moonFreeMinutes && (w.minutes > best.minutes ||
+            (w.minutes === best.minutes && w.moonIllum < best.moonIllum)));
+        if (better) best = { month: m, bestYmd: ymd, minutes: w.minutes, moonIllum: w.moonIllum, moonFreeMinutes: w.moonFreeMinutes };
       }
       out.push(best);
     }

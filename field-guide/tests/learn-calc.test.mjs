@@ -107,6 +107,18 @@ test('monthGrid', () => {
   for (const r of g) if (r.minutes > 0) assert.match(r.bestYmd, /^2026-\d\d-\d\d$/);
 });
 
+// The best night is the one with the most moon-free dark minutes (moon down, or under 25% lit),
+// not simply the longest window: June 2027 has long windows under a half moon around the 10th.
+test('monthGrid best night favours a moon-free sky (June 2027)', () => {
+  const jun = C.monthGrid(2027)[5];
+  const w = C.coreWindow(jun.bestYmd);
+  const free = w.moonIllum < 0.25 ? w.minutes : w.minutes - w.moonUpMinutes;
+  assert.equal(w.moonFreeMinutes, free);
+  assert.equal(jun.moonFreeMinutes, free);
+  assert.ok(free >= w.minutes * 0.9, `${jun.bestYmd}: moon-free ${free} of ${w.minutes} min, moon ${Math.round(w.moonIllum * 100)}%`);
+  assert.ok(w.minutes >= 300, 'June window ' + w.minutes);
+});
+
 // Moon phases from timeanddate.com, "Moon phases 2026" for Atlanta (local EDT):
 // Full Moon Aug 28 00:18; New Moon Sep 10 23:27. Local midnight EDT = 04:00 UTC.
 test('moon altitude at local midnight follows the phase', () => {
