@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const C = require('../src/learn-calc.js');
+
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg || ''} got ${a}, want ${b} ±${tol}`);
+
+test('exposureOffsetStops', () => {
+  near(C.exposureOffsetStops({ shutterS: 1 / 125, fNumber: 16, iso: 100, sceneEv100: 15 }), 0, 0.05);
+  near(C.exposureOffsetStops({ shutterS: 1 / 125, fNumber: 16, iso: 200, sceneEv100: 15 }), 1, 0.05);
+});
+
+test('fovDeg', () => {
+  near(C.fovDeg(18), 63.6, 0.2);
+  near(C.fovDeg(300), 4.26, 0.05);
+});
+
+test('handheld limit and safeShutter', () => {
+  assert.equal(C.safeShutter(C.handheldLimitS(18)).label, '1/30');
+  assert.equal(C.safeShutter(C.handheldLimitS(55)).label, '1/100');
+  assert.equal(C.safeShutter(C.handheldLimitS(300)).label, '1/500');
+});
+
+test('SHUTTERS shape and labels', () => {
+  const L = C.SHUTTERS.map(x => x.label);
+  assert.equal(L[0], '1/4000');
+  assert.equal(L[L.length - 1], '30"');
+  assert.ok(L.includes('0.3"') && L.includes('1"') && L.includes('2.5"') && L.includes('1/100'));
+  for (let i = 1; i < C.SHUTTERS.length; i++) assert.ok(C.SHUTTERS[i].s > C.SHUTTERS[i - 1].s);
+});
+
+test('lenses', () => {
+  assert.equal(C.LENSES.length, 3);
+  near(C.LENSES[0].maxF(18), 3.5, 1e-9);
+  near(C.LENSES[0].maxF(55), 5.6, 1e-9);
+  near(C.LENSES[1].maxF(105), 4.5, 1e-9);
+  near(C.LENSES[2].maxF(300), 5.6, 1e-9);
+  near(C.LENSES[2].maxF(10), 4, 1e-9);
+});
+
+test('dof', () => {
+  const a = C.dof({ focalMm: 18, fNumber: 8, subjectM: 2.15 });
+  near(a.hyperfocalM, 2.15, 0.01);
+  near(a.nearM, 1.075, 0.01);
+  assert.equal(a.farM, Infinity);
+  const b = C.dof({ focalMm: 55, fNumber: 5.6, subjectM: 3 });
+  near(b.nearM, 2.72, 0.01);
+  near(b.farM, 3.35, 0.01);
+});
+
+test('rule500 and npf', () => {
+  near(C.rule500(18), 17.36, 0.01);
+  near(C.npf({ focalMm: 18, fNumber: 3.5 }), 13.0, 0.05);
+});
+
+function peak(fn, startIso, hours, stepMin) {
+  const t0 = Date.parse(startIso);
+  let m = -90;
+  for (let t = 0; t <= hours * 60; t += stepMin) m = Math.max(m, fn(new Date(t0 + t * 60000)));
+  return m;
+}
+
+test('astronomy peaks', () => {
+  const lat = 33.75, lon = -84.39;
+  near(peak(d => C.coreAltDeg(d, lat, lon), '2026-07-15T00:00:00Z', 24, 5), 27.3, 0.3);
+  near(peak(d => C.sunAltDeg(d, lat, lon), '2026-06-21T00:00:00Z', 24, 5), 79.7, 0.3);
+});
+
+test('moonIllum', () => {
+  const nm = new Date('2000-01-06T18:14:00Z');
+  assert.ok(C.moonIllum(nm) < 0.01);
+  assert.ok(C.moonIllum(new Date(nm.getTime() + 14.765 * 86400000)) > 0.98);
+});
+
+const hhmm = (d) => new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+
+test('coreWindow', () => {
+  assert.equal(C.coreWindow('2026-11-29'), null);
+  assert.ok(C.coreWindow('2026-07-15').minutes >= 180);
+  const w = C.coreWindow('2027-02-20');
+  assert.ok(w);
+  assert.ok(hhmm(w.start) > '03:00', 'start ' + hhmm(w.start));
+  assert.ok(w.start instanceof Date && w.end > w.start);
+});
+
+test('monthGrid', () => {
+  const g = C.monthGrid(2026);
+  assert.equal(g.length, 12);
+  assert.equal(g[0].month, 1);
+  assert.equal(g[11].minutes, 0);
+  assert.ok(g[6].minutes >= 180, 'July ' + g[6].minutes);
+  for (const r of g) if (r.minutes > 0) assert.match(r.bestYmd, /^2026-\d\d-\d\d$/);
+});
