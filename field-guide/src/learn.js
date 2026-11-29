@@ -44,7 +44,7 @@
     if(io){io.disconnect(); io=null;}
     var figs=art.querySelectorAll('.lnfig[data-fig]');
     if(!figs.length||!window.LearnFigs||!window.LearnFigs.build) return;
-    function mount(f){ if(f.dataset.mounted) return; f.dataset.mounted='1'; try{ window.LearnFigs.build(f.dataset.fig,f); }catch(e){} }
+    function mount(f){ if(f.dataset.mounted) return; f.dataset.mounted='1'; try{ window.LearnFigs.build(f.dataset.fig,f); }catch(e){ f.dataset.mountError='1'; } }
     if(!('IntersectionObserver' in window)){ figs.forEach(mount); return; }
     io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ mount(e.target); io.unobserve(e.target); } }); },{rootMargin:'300px'});
     figs.forEach(function(f){ io.observe(f); });
