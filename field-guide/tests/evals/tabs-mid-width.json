@@ -1,0 +1,7 @@
+[
+"(()=>{location.hash='teardown';location.reload();return 'reloading at #teardown'})()",
+"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const o=[];let all=true;for(const h of ['teardown','path','learn']){location.hash=h;await w(800);scrollTo(0,0);const nav=document.querySelector('.topnav');const t=[...document.querySelectorAll('#tabTear,#tabPath,#tabDrone,#tabLearn')];const one=new Set(t.map(a=>Math.round(a.getBoundingClientRect().top))).size===1;const right=Math.round(Math.max(...t.map(a=>a.getBoundingClientRect().right)));const lab=getComputedStyle(t[0].querySelector('.lg')).display==='none'?'short':'long';const fits=nav.scrollWidth<=nav.clientWidth;const wide=document.documentElement.scrollWidth>innerWidth;const ok=one&&fits&&right<=innerWidth&&!wide;all=all&&ok;o.push(`${h} labels=${lab} tabs1line=${one} navFits=${fits} lastTabRight=${right} wide=${wide} ok=${ok}`);}return `w=${innerWidth} `+o.join(' | ')+` ok=${all}`})()",
+"(()=>{location.hash='teardown';scrollTo(0,0);return 'shot: teardown'})()",
+"(()=>{location.hash='path';scrollTo(0,0);return 'shot: path'})()",
+"(()=>{location.hash='learn';scrollTo(0,0);return 'shot: learn'})()"
+]
