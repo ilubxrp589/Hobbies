@@ -280,7 +280,7 @@ const OMEGA=7.2921e-5;   // the Earth's turn, radians per second
 const startrail={ctl:[{k:"f",type:"seg",opts:STF.map(f=>f+" mm"),v:0},
   {k:"ap",type:"range",min:0,max:FST.indexOf(8),step:1,v:0,fmt:i=>fTxt(FST[i])},
   {k:"sh",type:"range",min:I1,max:SH.length-1,step:1,v:I15,fmt:i=>sec(SH[i])}],
- cap(s,i){const t=sec(i.sh);let v=i.T<=i.np*1.0001?`At ${t} the stars stay round points, even at 100%.`:i.T<=i.np*1.5?`At ${t} are past the NPF time, so trails start to show at 100% and on a big print. The "short trails" band up to 1.5× is illustrative, not a measured limit.`:`At ${t} the stars trail visibly, even at normal size.`;
+ cap(s,i){const t=sec(i.sh);let v=i.T<=i.np*1.0001?`At ${t} the stars stay round points, even at 100%.`:i.T<=i.r5?`${t} is past the NPF time, so the stars begin to trail.`:`${t} is past the 500-rule time too: the trails keep growing and show on a big print.`;
   return `${i.f} mm at f/${i.N} on the ${short(i.l)}: the NPF rule allows ${i.np.toFixed(1)} s and the 500 rule ${i.r5.toFixed(1)} s. ${v} On the T7's 24 MP sensor, NPF is the better guide.`;},
  draw(g,s){const f=STF[s.f],bl=bestLens(f);fit(g,s,0,"ap",bl.i,FST.indexOf(8),i=>fTxt(FST[i]));
   const N=FST[s.ap],sh=SH[s.sh],T_=sh.s,np=C.npf({focalMm:f,fNumber:N}),r5=C.rule500(f);this.info={f,N,T:T_,np,r5,l:bl.l,sh};
@@ -291,11 +291,11 @@ const startrail={ctl:[{k:"f",type:"seg",opts:STF.map(f=>f+" mm"),v:0},
   const len=T_*OMEGA*Math.cos(29*Math.PI/180)*f/(T7.pixelPitchUm/1000)*4,ang=-.14,ca=Math.cos(ang),sa=Math.sin(ang),r=rng(5);g.lineCap="round";
   for(let i=0;i<95;i++){const x=r()*W,y=r()*sy,m=r(),sz=4+m*m*9,tint=r(),col=tint<.15?[255,214,170]:tint<.3?[190,210,255]:[245,246,255];
     g.strokeStyle=rgb(col,(.4+.6*m)*clamp(1.8*sz/(sz+len),.22,1));g.lineWidth=sz;g.beginPath();g.moveTo(x-ca*len/2,y-sa*len/2);g.lineTo(x+ca*len/2+.01,y+sa*len/2);g.stroke();}
-  pill(g,"100% view, enlarged",18,16,22,K.mute);const ok=T_<=np*1.0001,soft=T_<=np*1.5;pill(g,ok?"Round stars":soft?"Short trails":"Visible trails",W-18,16,24,ok?K.green:soft?K.gold:K.red,{right:1});
+  pill(g,"100% view, enlarged",18,16,22,K.mute);const ok=T_<=np*1.0001,soft=T_<=r5;pill(g,ok?"Round stars":soft?"Trails begin":"Trails on big prints",W-18,16,24,ok?K.green:soft?K.gold:K.red,{right:1});
   T(g,f+" mm on the "+short(bl.l)+", widest f/"+FST[bl.i],20,sy-16,24,K.mute);
   g.fillStyle=K.grid;g.fillRect(0,sy,W,2);const tx=t=>60+Math.log(clamp(t,.5,30)/.5)/Math.log(60)*780,b0=452,b1=488;
   const zone=(a,b,col,lab)=>{const x0=tx(a),x1=tx(b);if(x1-x0<1)return;g.fillStyle=col;g.fillRect(x0,b0,x1-x0,b1-b0);if(x1-x0>tw(g,lab,22,{w:700})+16)T(g,lab,x0+8,b1-10,22,"#12151b",{w:700});};
-  zone(.5,np,K.green,"round");zone(np,np*1.5,K.gold,"short trails");zone(np*1.5,30,K.red,"visible trails");
+  zone(.5,np,K.green,"round");zone(np,Math.max(np,r5),K.gold,"trails begin");zone(Math.max(np,r5),30,K.red,"trails on big prints");
   for(const t of[.5,1,2,5,10,20,30]){const x=tx(t);g.fillStyle=K.line;g.fillRect(x-1,b1+50,2,8);T(g,t===30?"30 s":String(t),x,586,24,K.mute,{a:t===30?"right":t===.5?"left":"center"});}
   const nX=tx(np),rX=tx(r5);g.fillStyle=K.green;g.fillRect(nX-1.5,b0-6,3,b1-b0+12);g.fillStyle=K.ink;g.fillRect(rX-1.5,b0-6,3,b1-b0+12);
   const nl="NPF "+np.toFixed(1)+" s",rl="500 rule "+r5.toFixed(1)+" s",lf=np<=r5,nw=tw(g,nl,24,{w:700}),rw=tw(g,rl,24,{w:700});

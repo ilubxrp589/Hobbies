@@ -119,7 +119,7 @@ function face(g,cx,cy,hr,o){const sk=o.skin||[201,162,126];
 /* ---------- figures ---------- */
 const FIGS={
  dof:{ctl:[{k:"f",type:"seg",opts:["f/4","f/5.6","f/8","f/11","f/16","f/22"],v:2}],
-  cap:s=>["Only the middle is sharp: the flowers and the skyline both blur. Good for one detail, not a landscape.","Still shallow: the near flowers are soft.","Nearly everything sharp, and about the sharpest stop on your lenses.","Near to far looks sharp. Diffraction has begun trimming fine detail, which you would only see zoomed to 100%.","Still deep, but diffraction now softens every edge a little.","Diffraction: the whole frame is softer. Use it only when you need the depth or a long exposure."][s.f],
+  cap:s=>["Only the middle is sharp: the flowers and the skyline both blur. Good for one detail, not a landscape.","Still shallow: the near flowers are soft.","Nearly everything sharp, and the best all-round stop on your lenses (the 75–300 stays soft at 300 mm).","Near to far looks sharp. Diffraction has begun trimming fine detail, which you would only see zoomed to 100%.","Still deep, but diffraction now softens every edge a little.","Diffraction: the whole frame is softer. Use it only when you need the depth or a long exposure."][s.f],
   draw(g,s){const f=[4,5.6,8,11,16,22][s.f],t=.36,p=pal(t);
    const bg=layer(c=>{sky(c,p,H*.52,{sun:[W*.82,H*.2,16]});city(c,{p,baseY:H*.52,seed:2,scale:.62,haze:.45});});
    const mid=layer(c=>{c.fillStyle=rgb(mixc(p.ground,[120,150,80],.4));c.fillRect(0,H*.5,W,H*.5);trees(c,H*.56,-20,W+20,{col:mixc(p.tree,[90,110,60],.25),size:48,gap:30,seed:8});

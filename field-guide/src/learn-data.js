@@ -154,7 +154,7 @@ chapters:[
   what:"free posts and videos on lenses, sensors and focus settings. They are written for Sony cameras, but the thinking about where to put the focus and which mode to use carries over."},
  sections:[
   {id:"focus-aperture",h:"Aperture is depth",
-   take:"A smaller opening keeps more of the scene sharp. Around f/8 is the sweet spot on your lenses.",
+   take:"A smaller opening keeps more of the scene sharp. Around f/8 is the best all-round stop on your lenses.",
    body:[
     "A point that isn't at the focus distance lands on the sensor as a small disc instead of a dot. A smaller aperture narrows the cone of light, so those discs shrink and more of the scene looks sharp. That band of acceptable sharpness is the <b>depth of field</b>.",
     "So aperture is your depth control: f/3.5 to f/5.6 when you want one thing to stand out from a soft background, f/8 for most landscapes and city views, and smaller only when you need the extra depth.",
