@@ -1,0 +1,46 @@
+<style>
+#learnView{color-scheme:light;min-height:calc(100vh - 49px);background:var(--pp-paper);color:var(--pp-ink);font-family:var(--pp-body);line-height:1.55}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) #learnView{color-scheme:dark} }
+:root[data-theme="dark"] #learnView{color-scheme:dark}
+html.on-learn body{background:var(--pp-paper)}
+#learnView *{box-sizing:border-box}
+#learnView .lnwrap{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
+#learnView h1,#learnView h2,#learnView h3{font-family:var(--pp-display);text-wrap:balance;margin:0}
+#learnView h1{font-size:clamp(30px,6vw,52px);line-height:1;font-weight:800;font-stretch:118%;letter-spacing:-.015em}
+#learnView h2{font-size:26px;line-height:1.15;font-weight:750;font-stretch:110%}
+#learnView p{margin:0;color:inherit}
+#learnView a{color:var(--pp-blue)}
+#learnView a:focus-visible,#learnView button:focus-visible{outline:2px solid var(--pp-blue);outline-offset:2px}
+#learnView .lneyebrow{font-family:var(--pp-mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--pp-muted)}
+#learnView .lnintro{max-width:64ch;font-size:16.5px;color:var(--pp-muted)}
+#learnView .lnpick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#learnView .lnframe{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:12px 12px 11px;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-card);min-width:0;color:var(--pp-ink)}
+#learnView .lnframe:hover{border-color:var(--pp-muted)}
+#learnView .lnframe .no{font-family:var(--pp-mono);font-size:12px;color:var(--pp-muted)}
+#learnView .lnframe .t{font-family:var(--pp-display);font-weight:700;font-size:15px;line-height:1.2;font-stretch:104%}
+#learnView .lnframe .st{font-size:12px;color:var(--pp-muted)}
+#learnView .lnframe[aria-current="true"]{border-color:var(--pp-ink);box-shadow:inset 0 0 0 1px var(--pp-ink)}
+#learnView .lnframe:focus-visible{outline:2px solid var(--pp-blue);outline-offset:2px}
+#learnView .lnarticle{max-width:72ch;min-height:100vh;display:flex;flex-direction:column;gap:20px;min-width:0}
+#learnView .lnlede{font-size:17px;color:var(--pp-muted)}
+#learnView .lnsec{scroll-margin-top:64px;display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--pp-line);min-width:0}
+#learnView .take{font-weight:650;padding:10px 14px;border-left:3px solid var(--pp-gold);background:var(--pp-card);border-radius:0 8px 8px 0}
+#learnView .lnfig{width:100%;min-width:0;overflow:hidden;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-card)}
+#learnView .lnfig:empty{display:none}
+#learnView .lnfig canvas{display:block;max-width:100%}
+#learnView .lnt7{margin:0;padding:10px 14px 10px 30px;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-card);font-size:14.5px}
+#learnView .lntry{font-size:14.5px;padding:10px 14px;border:1px dashed var(--pp-line);border-radius:8px}
+#learnView .lnsource{font-size:13.5px;color:var(--pp-muted);padding-top:8px;border-top:1px solid var(--pp-line)}
+#learnView .lnsource a{overflow-wrap:anywhere}
+@media (max-width:900px){ #learnView .lnpick{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (max-width:520px){ #learnView .lnpick{grid-template-columns:repeat(2,minmax(0,1fr))} #learnView h2{font-size:22px} }
+</style>
+<div class="lnwrap">
+  <header>
+    <div class="lneyebrow">Understanding photography</div>
+    <h1>How a picture works</h1>
+    <p class="lnintro">Short chapters on light, lenses, focus, motion and the night sky, each with a diagram you can move.</p>
+  </header>
+  <nav class="lnpick" id="lnPick" aria-label="Chapters"></nav>
+  <article class="lnarticle" id="lnArticle"></article>
+</div>

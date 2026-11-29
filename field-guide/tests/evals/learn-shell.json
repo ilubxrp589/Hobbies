@@ -1,0 +1,6 @@
+[
+"(()=>{location.hash='learn-night-when';location.reload();return 'reloading'})()",
+"(()=>`shown=${!learnView.hidden} tear=${tearView.hidden} cur=${tabLearn.getAttribute('aria-current')} chap=${document.querySelector('.lnframe[aria-current=true]')?.dataset.ch} top=${Math.round(document.getElementById('learn-night-when').getBoundingClientRect().top)}`)()",
+"(async()=>{location.hash='teardown';await new Promise(r=>setTimeout(r,1000));return `learn=${learnView.hidden} cls=${document.documentElement.classList.contains('on-learn')}`})()",
+"(async()=>{const t=window.__t7;location.hash='teardown';await new Promise(r=>setTimeout(r,300));const id=t.tourList()[0];t.select(id,false);const before=t.state.selected;location.hash='learn';await new Promise(r=>setTimeout(r,400));document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await new Promise(r=>setTimeout(r,200));return (before&&t.state.selected===before)?'unchanged':'changed'})()"
+]

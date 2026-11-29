@@ -1,0 +1,65 @@
+(function(){
+  var L=window.LEARN; if(!L) return;
+  var pick=document.getElementById('lnPick'), art=document.getElementById('lnArticle');
+  if(!pick||!art) return;
+  var open=null, io=null;
+  var chapters=L.chapters.slice().sort(function(a,b){return a.n-b.n;});
+  var READING={id:'reading',n:null,title:'Further reading',short:'Where to learn more'};
+  function el(tag,cls,html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+  function frames(){
+    pick.innerHTML='';
+    chapters.concat([READING]).forEach(function(c,i){
+      var b=el('button','lnframe'); b.type='button'; b.dataset.ch=c.id;
+      b.appendChild(el('span','no',c.n?'Chapter '+c.n:'More'));
+      b.appendChild(el('span','t',c.title)); b.appendChild(el('span','st',c.short||''));
+      b.setAttribute('aria-current',c.id===open?'true':'false');
+      b.onclick=function(){ location.hash='learn-'+c.id; };
+      pick.appendChild(b);
+    });
+  }
+  function mountFigs(){
+    if(io){io.disconnect(); io=null;}
+    var figs=art.querySelectorAll('.lnfig[data-fig]');
+    if(!figs.length||!window.LearnFigs||!window.LearnFigs.build) return;
+    function mount(f){ if(f.dataset.mounted) return; f.dataset.mounted='1'; try{ window.LearnFigs.build(f.dataset.fig,f); }catch(e){} }
+    if(!('IntersectionObserver' in window)){ figs.forEach(mount); return; }
+    io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ mount(e.target); io.unobserve(e.target); } }); },{rootMargin:'300px'});
+    figs.forEach(function(f){ io.observe(f); });
+  }
+  function renderChapter(id){
+    open=id; frames(); art.innerHTML='';
+    if(id==='reading'){
+      art.appendChild(el('h2',null,READING.title));
+      var items=L.reading||[];
+      if(!items.length) art.appendChild(el('p','lnlede','Reading suggestions will appear here.'));
+      items.forEach(function(r){ art.appendChild(el('p',null,'<a href="'+r.url+'" rel="noopener">'+r.name+'</a>'+(r.what?' - '+r.what:''))); });
+      return;
+    }
+    var c=chapters.filter(function(x){return x.id===id;})[0]; if(!c) return;
+    art.appendChild(el('h2',null,c.title)); art.appendChild(el('p','lnlede',c.lede));
+    c.sections.forEach(function(s){
+      var sec=el('section','lnsec'); sec.id='learn-'+s.id;
+      sec.appendChild(el('h2',null,s.h)); sec.appendChild(el('p','take',s.take));
+      if(s.fig){ var f=el('div','lnfig'); f.dataset.fig=s.fig; sec.appendChild(f); }
+      s.body.forEach(function(p){ sec.appendChild(el('p',null,p)); });
+      if(s.t7&&s.t7.length){ var ul=el('ul','lnt7'); s.t7.forEach(function(t){ ul.appendChild(el('li',null,t)); }); sec.appendChild(ul); }
+      if(s.try){ sec.appendChild(el('p','lntry','<b>Try it.</b> '+s.try.text+(s.try.link?' <a href="'+s.try.link+'">Open</a>':''))); }
+      art.appendChild(sec);
+    });
+    if(c.source) art.appendChild(el('p','lnsource','Further reading: <a href="'+c.source.url+'" rel="noopener">'+c.source.name+'</a> - '+c.source.what));
+    mountFigs();
+  }
+  function route(hs){
+    var m=/^#learn(?:-([a-z]+)(?:-(.+))?)?$/.exec(hs||'')||[];
+    var ids=chapters.map(function(c){return c.id;}).concat(['reading']);
+    var ch=ids.indexOf(m[1])>=0?m[1]:chapters[0].id;
+    if(open!==ch) renderChapter(ch);
+    if(m[2]){
+      var t=document.getElementById('learn-'+ch+'-'+m[2]);
+      if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); },0);
+    }
+  }
+  window.LearnTab={route:route,sectionIds:function(){ return [].map.call(art.querySelectorAll('.lnsec'),function(s){return s.id.slice(6);}); }};
+  // the tab router runs before this script loads, so catch up on a deep link opened at page load
+  if(/^#learn/.test(location.hash)) route(location.hash);
+})();

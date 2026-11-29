@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--display);fo
 .topnav a[aria-current="page"]{background:var(--raise);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
 .topnav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:31;background:var(--bg)}
-html.on-path,html.on-path body{height:auto;overflow:visible}
+html.on-path,html.on-path body,html.on-learn,html.on-learn body{height:auto;overflow:visible}
 @media (max-width:520px){ .topnav .brand{display:none} .topnav a{padding:6px 10px;font-size:13px} }
 .topnav .sm{display:none}
 @media (max-width:640px){ .topnav .lg{display:none} .topnav .sm{display:inline} }
@@ -134,9 +134,10 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto} }
 /*DRONESTYLE*/
 /*PATHSTYLE*/
+/*LEARNSTYLE*/
 </style>
 
-<nav class="topnav" aria-label="Sections"><span class="brand">Field guide</span><a href="#teardown" id="tabTear"><span class="lg">Inside the camera</span><span class="sm">Camera</span></a><a href="#path" id="tabPath"><span class="lg">Atlanta photo path</span><span class="sm">Photo path</span></a><a href="#drone" id="tabDrone"><span class="lg">Mini 5 Pro drone</span><span class="sm">Drone</span></a></nav>
+<nav class="topnav" aria-label="Sections"><span class="brand">Field guide</span><a href="#teardown" id="tabTear"><span class="lg">Inside the camera</span><span class="sm">Camera</span></a><a href="#path" id="tabPath"><span class="lg">Atlanta photo path</span><span class="sm">Photo path</span></a><a href="#drone" id="tabDrone"><span class="lg">Mini 5 Pro drone</span><span class="sm">Drone</span></a><a href="#learn" id="tabLearn"><span class="lg">Understanding photography</span><span class="sm">Learn</span></a></nav>
 <div class="app" id="tearView">
   <div class="stage" id="stage">
     <div class="view" id="view">
@@ -218,6 +219,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 </div>
 <!--DRONEVIEW-->
 <!--PATHVIEW-->
+<!--LEARNVIEW-->
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -812,7 +814,7 @@ function startTour(){ introAt=0; if(state.explodeTarget<0.45){ state.explodeTarg
 $('#tourStart').onclick=startTour; $('#tourStart2').onclick=startTour;
 $('#cardNext').onclick=()=>step(1); $('#cardPrev').onclick=()=>step(-1);
 $('#cardClose').onclick=()=>{ select(null); const hv=homeView(); flyTo(hv.tgt,hv.pos); };
-document.addEventListener('keydown',e=>{ if(!state.selected||document.documentElement.classList.contains('on-path')||document.documentElement.classList.contains('on-drone')||(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))) return;
+document.addEventListener('keydown',e=>{ if(!state.selected||document.documentElement.classList.contains('on-path')||document.documentElement.classList.contains('on-drone')||document.documentElement.classList.contains('on-learn')||(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))) return;
   if(e.key==='ArrowRight'){step(1);e.preventDefault();} else if(e.key==='ArrowLeft'){step(-1);e.preventDefault();} else if(e.key==='Escape'){ $('#cardClose').click(); } });
 $('#xray').onclick=e=>{state.xray=!state.xray;e.currentTarget.setAttribute('aria-pressed',state.xray);applyLook();};
 $('#rays').onclick=e=>{state.rays=!state.rays;e.currentTarget.setAttribute('aria-pressed',state.rays);};
@@ -845,7 +847,7 @@ const clock=new THREE.Clock(); let T=0;
 const cap=$('#cap'), hint=$('#hint'), legend=$('#legend'), tourPill=$('#tourPill'), tmpV=new V3();
 function frame(){
   const vcl=document.documentElement.classList;
-  if(vcl.contains('on-path')||vcl.contains('on-drone')){ clock.getDelta(); requestAnimationFrame(frame); return; }   // another tab is showing: don't spend the GPU
+  if(vcl.contains('on-path')||vcl.contains('on-drone')||vcl.contains('on-learn')){ clock.getDelta(); requestAnimationFrame(frame); return; }   // another tab is showing: don't spend the GPU
   const dt=Math.min(clock.getDelta(),0.05), now=performance.now(); T+=dt;
   if(introAt&&now>introAt){ introAt=0; state.slow=true; state.explodeTarget=0.6; renderExplode(); }
   state.explode+=(state.explodeTarget-state.explode)*Math.min(1,dt*(state.slow?2.2:7));
@@ -948,18 +950,21 @@ requestAnimationFrame(frame);
 (function(){
   let was=null;
   function route(){
-    const hs=location.hash, onPath=hs==="#path"||/^#level-[1-6]$/.test(hs), onDrone=/^#drone/.test(hs);
-    const view=onPath?"path":onDrone?"drone":"tear", cl=document.documentElement.classList;
-    cl.toggle("on-path",onPath); cl.toggle("on-drone",onDrone);
+    const hs=location.hash, onPath=hs==="#path"||/^#level-[1-6]$/.test(hs), onDrone=/^#drone/.test(hs), onLearn=/^#learn/.test(hs);
+    const view=onPath?"path":onDrone?"drone":onLearn?"learn":"tear", cl=document.documentElement.classList;
+    cl.toggle("on-path",onPath); cl.toggle("on-drone",onDrone); cl.toggle("on-learn",onLearn);
     document.getElementById("tearView").hidden=view!=="tear";
     const pv=document.getElementById("pathView"); if(pv) pv.hidden=!onPath;
     const dv=document.getElementById("droneView"); if(dv) dv.hidden=!onDrone;
-    [["tabTear","tear"],["tabPath","path"],["tabDrone","drone"]].forEach(([id,v])=>{ const a=document.getElementById(id); if(a) a.setAttribute("aria-current",view===v?"page":"false"); });
+    const lv=document.getElementById("learnView"); if(lv) lv.hidden=!onLearn;
+    [["tabTear","tear"],["tabPath","path"],["tabDrone","drone"],["tabLearn","learn"]].forEach(([id,v])=>{ const a=document.getElementById(id); if(a) a.setAttribute("aria-current",view===v?"page":"false"); });
     if(onDrone&&window.DroneTab) window.DroneTab.start();
     if(was!==null&&view!==was) window.scrollTo(0,0);
+    if(onLearn&&window.LearnTab) window.LearnTab.route(hs);
     was=view;
   }
   window.addEventListener("hashchange",route); route();
 })();
 </script>
 <!--PATHSCRIPT-->
+<!--LEARNSCRIPT-->

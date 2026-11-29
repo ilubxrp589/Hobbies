@@ -66,13 +66,21 @@ dstyle = re.search(r'<style>\n(.*?)</style>', drone, re.S).group(1)
 dmarkup = drone[drone.index('</style>') + len('</style>'):].strip()
 dscript = '<script>\n' + open(f'{D}/drone-data.js').read() + '</script>\n<script>\n' + open(f'{D}/drone.js').read() + '</script>'
 
+learn = open(f'{D}/learn.html').read()
+lstyle = re.search(r'<style>\n(.*?)</style>', learn, re.S).group(1)
+lmarkup = learn[learn.index('</style>') + len('</style>'):].strip()
+lscript = ''.join('<script>\n' + open(f'{D}/{f}').read() + '</script>\n' for f in ('learn-calc.js', 'learn-figs.js', 'learn-data.js', 'learn.js')).rstrip()
+
 out = tear
 for marker, text in (('/*DRONESTYLE*/', dstyle),
                       ('<!--DRONEVIEW-->', dmarkup),
                       ('<!--DRONESCRIPT-->', dscript),
                       ('/*PATHSTYLE*/', css),
                       ('<!--PATHVIEW-->', '<div id="pathView" hidden>\n' + markup + '\n</div>'),
-                      ('<!--PATHSCRIPT-->', script)):
+                      ('<!--PATHSCRIPT-->', script),
+                      ('/*LEARNSTYLE*/', lstyle),
+                      ('<!--LEARNVIEW-->', '<div id="learnView" hidden>\n' + lmarkup + '\n</div>'),
+                      ('<!--LEARNSCRIPT-->', lscript)):
     assert out.count(marker) == 1, marker
     out = out.replace(marker, text)
 open(f'{D}/../build/t7-field-guide.html', 'w').write(out)
