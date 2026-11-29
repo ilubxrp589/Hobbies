@@ -7,7 +7,7 @@ html.on-learn body{background:var(--pp-paper)}
 #learnView .lnwrap{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px}
 #learnView h1,#learnView h2,#learnView h3{font-family:var(--pp-display);text-wrap:balance;margin:0}
 #learnView h1{font-size:clamp(30px,6vw,52px);line-height:1;font-weight:800;font-stretch:118%;letter-spacing:-.015em}
-#learnView h2{font-size:26px;line-height:1.15;font-weight:750;font-stretch:110%}
+#learnView h2,#learnView .lnsec>h3{font-size:26px;line-height:1.15;font-weight:750;font-stretch:110%}
 #learnView p{margin:0;color:inherit}
 #learnView a{color:var(--pp-blue)}
 #learnView a:focus-visible,#learnView button:focus-visible{outline:2px solid var(--pp-blue);outline-offset:2px}
@@ -65,7 +65,7 @@ html.on-learn body{background:var(--pp-paper)}
 #learnView .lnscene .lnfix{padding:9px 12px;border-left:3px solid var(--pp-warn);background:var(--pp-paper);border-radius:0 6px 6px 0}
 #learnView .lnscene .lnflash{padding:9px 12px;border:1px dashed var(--pp-line);border-radius:6px;white-space:pre-line}
 @media (max-width:900px){ #learnView .lnpick{grid-template-columns:repeat(4,minmax(0,1fr))} }
-@media (max-width:520px){ #learnView .lnpick{grid-template-columns:repeat(2,minmax(0,1fr))} #learnView h2{font-size:22px}
+@media (max-width:520px){ #learnView .lnpick{grid-template-columns:repeat(2,minmax(0,1fr))} #learnView h2,#learnView .lnsec>h3{font-size:22px}
   #learnView .lnscene{padding:12px 13px 13px} #learnView .lnset{gap:4px 10px} #learnView .lnset dt{font-size:10.5px} }
 @media (max-width:531px){
   #learnView .lnfig[data-fig=expo]{--lnrest:223px} #learnView .lnfig[data-fig=fov]{--lnrest:122px} #learnView .lnfig[data-fig=stand]{--lnrest:181px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:186px}

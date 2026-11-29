@@ -185,7 +185,7 @@ chapters:[
    try:{text:"In the calculator, set the 18–55 at 18 mm and f/8 and read the hyperfocal distance. Outside, focus on something about 2.5 m away and switch to MF. Shoot a scene with a near rock or bench, then check both the foreground and the far edge at 100%.",link:"#level-1"}},
 
   {id:"focus-diffraction",h:"Diffraction: why f/22 is softer",
-   take:"Squeezing light through a tiny opening spreads it out. On the T7's small pixels the light's spot out-resolves the pixels around f/5.5 to f/8, is plain at 100% by f/11, and is still fine on a phone or in a normal print.",
+   take:"Squeezing light through a tiny opening spreads it out. On the T7's small pixels, diffraction starts to cost fine detail around f/5.5–f/8, is plain at 100% by f/11, and still looks fine on a phone or in a normal print.",
    body:[
     "Light spreads as it passes the edge of the aperture, so even perfect focus makes a small blurred spot rather than a point. The spot is about 2.44 × the wavelength of the light × the f-number across, so it grows as the opening shrinks.",
     "The T7's pixels are 3.72 µm wide. For green light the spot is about 2.9 pixels across at f/8, 4 at f/11, about 6 at f/16 and about 8 at f/22. A common rule of thumb says the blur becomes visible near 2 pixels (about f/5.5 here) and limits fine detail near 3 pixels (about f/8.3).",
@@ -275,7 +275,7 @@ chapters:[
    body:[
     "The brightest part of the Milky Way, its <b>core</b>, lies toward the constellation Sagittarius, far to the south. From Atlanta it never climbs more than about 27° above the southern horizon, so a clear, low view to the south matters more than anything else.",
     "It also has to be up while the sky is fully dark, with the sun at least 18° below the horizon (<b>astronomical darkness</b>). The calendar counts the time when the core is more than 10° up in that darkness, and picks each month's best night: the one with the most of those minutes while the moon is down or less than a quarter lit.",
-    "<b>Right now it is out of season.</b> In late November the core is not up in a dark sky. The first window comes back around <b>February</b>, and only briefly, just before dawn. March and April are pre-dawn shoots; by May it is after midnight; June to August it is up from late evening, with June's window the longest at about 6 hours. September and October are short evening shoots, and then it is gone until February.",
+    "<b>November to January is out of season.</b> In November and December the core is up only in daylight, and in January only in twilight. The first window comes back around <b>February</b>, and only briefly, just before dawn. March and April are pre-dawn shoots; by May it is after midnight; June to August it is up from late evening, with June's window the longest at about 6 hours. September and October are short evening shoots, and then it is gone until February.",
     "The moon is the other half. A bright moon lights the whole sky and washes the core out, so choose a night when the moon is below the horizon during your window, or only a thin crescent. The calendar does that sum for you."]},
 
   {id:"night-where",h:"Where you can be after dark",
@@ -290,7 +290,7 @@ chapters:[
   {id:"night-settings",h:"Settings for the Milky Way on your lenses",
    take:"The 18–55 at 18 mm and f/3.5 is your night-sky lens. Set the shutter by the NPF rule, then raise ISO until the histogram is happy.",
    body:[
-    "At night every bit of light counts, and the aperture is where you get it. The 18–55 opens to f/3.5 from 18 to 23 mm, the widest any of your lenses offers at a wide angle. The 28–105 reaches f/3.5 only at 28 mm, and the 75–300 starts at f/4 and 75 mm, far too long for most of the sky.",
+    "At night every bit of light counts, and the aperture is where you get it. The 18–55 opens to f/3.5 from 18 to 23 mm, the widest any of your lenses offers at a wide angle. The 28–105 is f/3.5 at 28 mm, a narrower view, and the 75–300 starts at f/4 and 75 mm, far too long for most of the sky.",
     "The shutter is capped by the stars themselves, which drift as the Earth turns (more below). At 18 mm and f/3.5 the NPF rule allows about 13 s; at 28 mm and f/3.5, about 8 s.",
     "With the aperture and shutter pinned by those limits, ISO is the only setting left. Raise it until the histogram's main hump sits clear of the left wall. ISO 6400 is the T7's top whole-stop setting; H (equivalent to ISO 12800) is an expanded setting, and noisier.",
     "Shoot RAW and set the white balance later, because a night sky is hard to judge on the screen. Use M, so nothing changes between frames, plus the 2-second timer and a tripod."],
@@ -370,7 +370,7 @@ scenes:[
   when:"Low sun before sunset, coming from the side",
   spot:"Piedmont Park with the Midtown skyline (open 6 a.m. to 11 p.m.)",
   lens:"28–105 at about 50 mm",mode:"Av",aperture:"f/8",
-  shutter:"About 1/250 s, Av's choice (hazy sun, about EV 14)",iso:"100",
+  shutter:"About 1/250 s, Av's choice (golden hour, about EV 14)",iso:"100",
   focus:"One-Shot, centre point on the subject, then recompose",
   wb:"Daylight, so the warm light stays warm",drive:"Single shot",
   tripod:"No: 1/250 s is well inside the 1/80 s handheld limit at 50 mm",
@@ -378,7 +378,7 @@ scenes:[
   fixFirst:"Exposure compensation, +⅓ at a time. Av slows the shutter, and there is room down to about 1/80 s before shake."},
 
  {id:"water",title:"Silky water",
-  when:"An overcast day or dusk; leave before the park closes, 30 minutes after sunset",
+  when:"Dusk; leave before the park closes, 30 minutes after sunset",
   spot:"Vickery Creek dam at Roswell Mill (Chattahoochee River National Recreation Area)",
   lens:"18–55",mode:"M",aperture:"f/11 (f/16 only if you need a longer time; it softens the frame)",
   shutter:"Start near 1/2 s, then compare 1 s and 2 s",iso:"100",
@@ -390,7 +390,7 @@ scenes:[
 
  {id:"telesunset",title:"Telephoto sunset on the skyline",
   when:"Just before sunset, the low sun on the towers",
-  spot:"Kennesaw Mountain summit (gates about 6:30 a.m. to 6:30 p.m. in standard time, to 8:30 p.m. in daylight-saving time; the summit road is closed to cars at weekends, so take the shuttle)",
+  spot:"Kennesaw Mountain summit (gates about 6:30 a.m. to 6:30 p.m. in standard time, to 8:30 p.m. in daylight-saving time; cars left after closing are ticketed, so check the closing time against the sunset and leave by it; the summit road is closed to cars at weekends, so take the shuttle)",
   lens:"75–300 at 300 mm",mode:"M",aperture:"f/8",
   shutter:"1/500 s (about EV 13)",iso:"400",
   focus:"One-Shot, centre point on one tower",
@@ -430,7 +430,7 @@ scenes:[
   focus:"One-Shot on a building or a lamp, then MF",
   wb:"Daylight (street lamps go warm; adjust later in RAW)",drive:"2-second timer",
   tripod:"Yes: the background has to stay still for the whole exposure",
-  why:"Each trail is as bright as the aperture and ISO make it; the shutter sets how long the trails are and how bright the background gets. f/11 gives depth and time; any smaller and diffraction starts to show.",
+  why:"Each trail is as bright as the aperture and ISO make it; the shutter sets how long the trails are and how bright the background gets. f/11 gives depth and time; diffraction is already plain there at 100%, and from f/16 it shows at normal size.",
   fixFirst:"The shutter, longer: 8 s doubles the light and stretches every trail."},
 
  {id:"street",title:"Handheld street at night",

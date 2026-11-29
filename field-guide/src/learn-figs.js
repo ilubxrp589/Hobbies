@@ -63,8 +63,9 @@ function atlHour(ymd,h){const p=ymd.split("-").map(Number),want=Date.UTC(p[0],p[
   return t;}
 
 /* ---------- 1. exposure simulator ---------- */
-// Scene light levels: Wikipedia "Exposure value", table of typical EV at ISO 100 (research notes, step 8).
-const SCN=[{n:"Midday",ev:14,t:0,d:"hazy midday sun (light level EV 14)"},{n:"Golden hour",ev:13,t:.4,d:"golden hour, just before sunset (light level EV 13)"},{n:"Blue hour",ev:10,t:.72,d:"blue hour, just after sunset (light level EV 10)"}];
+// Scene light levels: Wikipedia "Exposure value", table of typical EV at ISO 100 (research notes, step 8;
+// golden hour is EV 14 there, as in the chapter's worked example and the scene card).
+const SCN=[{n:"Midday",ev:14,t:0,d:"hazy midday sun (light level EV 14)"},{n:"Golden hour",ev:14,t:.4,d:"golden hour, low sun before sunset (light level EV 14)"},{n:"Blue hour",ev:10,t:.72,d:"blue hour, just after sunset (light level EV 10)"}];
 const ISOS=[100,200,400,800,1600,3200,6400];
 const CARC=[[178,42,38],[44,82,150],[212,212,216],[40,42,48],[196,150,60]];
 function carSprite(len,col,lit,right){const h=len*.36,c=cv(Math.ceil(len+6),Math.ceil(h+6)),g=X(c),x=3,y=h+3;
@@ -240,7 +241,7 @@ const handheld={ctl:[{k:"ln",type:"seg",opts:LENS.map(short),v:0},{k:"fl",type:"
 
 /* ---------- 6. motion: water and traffic at five shutter speeds ---------- */
 // Each speed is shown in the light it suits (EV table, research step 8); the aperture is worked out at ISO 100.
-const MOT=[{t:1/1000,ev:14,pt:.02,lt:"in hazy midday sun"},{t:1/60,ev:13,pt:.4,lt:"at golden hour"},{t:1/4,ev:10,pt:.62,lt:"just after sunset"},{t:2,ev:5,pt:.95,lt:"with night traffic"},{t:15,ev:5,pt:.95,lt:"with night traffic"}];
+const MOT=[{t:1/1000,ev:14,pt:.02,lt:"in hazy midday sun"},{t:1/60,ev:13,pt:.4,lt:"just before sunset"},{t:1/4,ev:10,pt:.62,lt:"just after sunset"},{t:2,ev:5,pt:.95,lt:"with night traffic"},{t:15,ev:5,pt:.95,lt:"with night traffic"}];
 const motF=m=>FST.reduce((b,N)=>Math.abs(C.exposureOffsetStops({shutterS:m.t,fNumber:N,iso:100,sceneEv100:m.ev}))<Math.abs(C.exposureOffsetStops({shutterS:m.t,fNumber:b,iso:100,sceneEv100:m.ev}))?N:b,FST[0]);
 const MOTCAP=["1/1000 s freezes everything: drops hang in the air and the cars stand still. For birds, sport and splashes.",
  "1/60 s is close to what the eye sees: the water looks busy and moving cars only just smear. A normal handheld speed at short focal lengths.",
@@ -264,7 +265,8 @@ function water(g,p,T,night){const y0=H*.575,y1=H*.69,y2=H*.785,hl=night?[255,214
   if(T<.1){g.fillStyle=rgb([240,246,250],.85);const q=rng(31);for(let i=0;i<80;i++){const x=q()*W,y=y2-26+q()*30,l=T<.005?0:6+q()*6;g.fillRect(x,y,2.4,2.4+l);}}
   const dr=clamp(T*40,0,50);for(let i=0;i<120;i++){const x=r()*W,y=lerp(y2+40,H-62,r()),w=8+r()*26;g.fillStyle=rgb(hl,clamp(1.2/Math.sqrt(3+dr),.04,.5));g.fillRect(x,y,w,2+dr*.4);}}
 const motion={ctl:[{k:"t",type:"seg",opts:["1/1000 s","1/60 s","1/4 s","2 s","15 s"],v:1}],
- cap(s){const m=MOT[s.t];return MOTCAP[s.t]+` Shown ${m.lt}: about f/${motF(m)} at ISO 100.`;},
+ cap(s){const m=MOT[s.t],N=motF(m);return MOTCAP[s.t]+` Shown ${m.lt}: about f/${N} at ISO 100.`+
+  (N>=16?` At f/${N} diffraction softens the whole frame, so a darker scene, or an ND filter (grey glass that cuts the light), is the better way to ${sec(SH[shIdx(m.t)])}.`:"");},
  draw(g,s){const m=MOT[s.t],p=pal(m.pt),night=m.pt>.5,bk=this._bk||(this._bk={});
   g.drawImage(bk[m.pt]||(bk[m.pt]=layer(c=>cityScene(c,m.pt,{seed:2,horizon:H*.44,scale:.6,haze:.45,sun:s.t===1?[W*.82,H*.36,14]:null,clouds:s.t===0?5:0}))),0,0);
   const rg=g.createLinearGradient(0,H*.44,0,H*.53);rg.addColorStop(0,rgb(mixc([70,72,78],p.ground,.35)));rg.addColorStop(1,rgb(mixc([48,50,56],p.ground,.35)));g.fillStyle=rg;g.fillRect(0,H*.44,W,H*.09);
@@ -312,15 +314,17 @@ function night(ymd){if(NIGHT[ymd])return NIGHT[ymd];const t0=atlHour(ymd,18),out
   for(let i=0;i<=78;i++){const d=new Date(t0+i*600000);out.push([C.sunAltDeg(d,LAT,LON)<-18,C.coreAltDeg(d,LAT,LON)>10,C.moonAltDeg(d,LAT,LON)>0]);}return NIGHT[ymd]={t0,out};}
 function nextGood(today,y0){for(const y of[y0,y0+1])for(const c of grid(y))if(c.bestYmd&&c.bestYmd>=today)return {y,m:c.month,ymd:c.bestYmd};return null;}
 const dur=m=>m<60?m+" min":Math.floor(m/60)+" h"+(m%60?" "+String(m%60).padStart(2,"0"):"");
+// a night is named by its evening, as monthGrid's bestYmd is; a window that starts after midnight also names that morning
+const nightTxt=(ymd,w,yr)=>dayTxt(new Date(atlHour(ymd,18)))+(yr?" "+yr:"")+(fmtYmd.format(w.start)!==ymd?` (early ${dayTxt(w.start)})`:"");
 const moonTxt=w=>`the moon is ${Math.round(w.moonIllum*100)}% lit and `+(w.moonUpMinutes===0?"below the horizon throughout":w.moonUpMinutes>=w.minutes?"up throughout":`up for ${w.moonUpMinutes} of the ${w.minutes} minutes`);
 const CX0=34,CW=(W-68)/12;
 const skycal={ctl:[{k:"y",type:"seg",opts:["",""],v:0},{k:"mo",type:"range",min:0,max:11,step:1,v:0,fmt:v=>MONL[v]}],
  prep(){const today=fmtYmd.format(new Date()),y0=+today.slice(0,4);this._today={ymd:today,y:y0,m:+today.slice(5,7)};
   this.ctl[0].opts=[String(y0),String(y0+1)];const nx=this._next=nextGood(today,y0);this.ctl[0].v=nx?nx.y-y0:0;this.ctl[1].v=nx?nx.m-1:this._today.m-1;},
  cap(s,i){const nx=this._next,nw=nx&&win(nx.ymd),w=i.w;
-  const sel=w?`${MONL[s.mo]} ${i.yr}: the best night is ${dayTxt(w.start)}, with the core up in a dark sky from ${hm(w.start)} to ${hm(w.end)} Atlanta time; ${moonTxt(w)}.`:
+  const sel=w?`${MONL[s.mo]} ${i.yr}: the best night is the night of ${nightTxt(i.c.bestYmd,w)}, with the core up in a dark sky from ${hm(w.start)} to ${hm(w.end)} Atlanta time; ${moonTxt(w)}.`:
    `${MONL[s.mo]} ${i.yr}: no good night. The core is only up in daylight or twilight, or the moon is too bright.`;
-  const next=!nw?" No good window in the next two years.":nx.ymd===(i.c.bestYmd||"")?" That's the next good window from today.":` Next good window from today: ${dayTxt(nw.start)} ${nx.y}, ${hm(nw.start)}–${hm(nw.end)}.`;
+  const next=!nw?" No good window in the next two years.":nx.ymd===(i.c.bestYmd||"")?" That's the next good window from today.":` Next good window from today: the night of ${nightTxt(nx.ymd,nw,nx.y)}, ${hm(nw.start)}–${hm(nw.end)}.`;
   return sel+next;},
  draw(g,s){const td=this._today||(this.prep(),this._today),yr=td.y+s.y,cells=grid(yr),c=cells[s.mo],w=c.bestYmd?win(c.bestYmd):null;this.info={yr,c,w};
   if(!g.canvas._lnClick){g.canvas._lnClick=1;g.canvas.style.cursor="pointer";g.canvas.addEventListener("click",e=>{const b=g.canvas.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*W,y=(e.clientY-b.top)/b.height*H,i=Math.floor((x-CX0)/CW);
@@ -334,7 +338,8 @@ const skycal={ctl:[{k:"y",type:"seg",opts:["",""],v:0},{k:"mo",type:"range",min:
   // the chosen night, 18:00 to 07:00 Atlanta time
   g.fillStyle=K.bg2;rr(g,16,402,W-32,190,10);g.fill();
   const ymd=c.bestYmd||(yr+"-"+String(s.mo+1).padStart(2,"0")+"-15"),nt=night(ymd),L0=150,L1=W-40,txh=t=>L0+(t-nt.t0)/(78*600000)*(L1-L0);
-  T(g,w?`Best night: ${dayTxt(w.start)}, ${hm(w.start)}–${hm(w.end)}`:`No good night in ${MONL[s.mo]}`,36,440,28,w?K.ink:K.mute,{w:800});
+  const ttl=w?`Best night: ${nightTxt(c.bestYmd,w)}, ${hm(w.start)}–${hm(w.end)}`:`No good night in ${MONL[s.mo]}`;
+  T(g,ttl,36,440,Math.min(28,Math.floor(28*(W-72)/tw(g,ttl,28,{w:800}))),w?K.ink:K.mute,{w:800});
   T(g,w?moonTxt(w).replace(/^t/,"T"):`The night of 15 ${MONL[s.mo]}, for comparison:`,36,472,22,K.mute);
   [["dark sky",0,"#6f8ee6"],["core up",1,K.gold],["moon up",2,"#c9ced8"]].forEach(([lab,k,col],j)=>{const y=484+j*23;T(g,lab,30,y+18,23,K.mute,{w:700});
     g.fillStyle=K.grid;g.fillRect(L0,y+2,L1-L0,18);nt.out.forEach((o,i)=>{if(o[k]&&i<78){g.fillStyle=col;g.fillRect(txh(nt.t0+i*600000),y+2,(L1-L0)/78+.5,18);}});});
@@ -344,6 +349,6 @@ const skycal={ctl:[{k:"y",type:"seg",opts:["",""],v:0},{k:"mo",type:"range",min:
 /* ---------- mounting ---------- */
 const SPECS={expo,fov,stand,dofcalc,handheld,motion,startrail,skycal},IDS=Object.keys(SPECS);
 IDS.forEach(id=>{const sp=SPECS[id],d=sp.draw;sp.draw=function(g,s,h){try{return d.call(this,g,s,h);}catch(e){errors.push(id+": "+((e&&e.message)||e));throw e;}};});
-function build(id,mount){const sp=SPECS[id];if(!sp||!mount)return null;if(sp.prep)sp.prep();const fig=PF.mountSpec(sp,mount);if(fig)fig.classList.add("lnf-"+id);return fig||null;}
+function build(id,mount){const sp=SPECS[id];if(!sp||!mount)return null;if(sp.prep)sp.prep();const fig=PF.mountSpec(sp,mount,id);if(fig)fig.classList.add("lnf-"+id);return fig||null;}
 window.LearnFigs={build,has:id=>Object.prototype.hasOwnProperty.call(SPECS,id),ids:IDS,errors};
 })();

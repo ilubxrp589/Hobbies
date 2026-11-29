@@ -385,15 +385,15 @@ const FIGS={
 };
 
 /* ---------- mounting ---------- */
-/* mountSpec(spec, mount) draws any {ctl, cap, draw} spec (the Learn tab's diagrams use it too) */
-function mountSpec(F,mount){
+/* mountSpec(spec, mount, id) draws any {ctl, cap, draw} spec (the Learn tab's diagrams use it too); id only names it in a warning */
+function mountSpec(F,mount,id){
   if(!F)return;
   const fig=document.createElement("figure");fig.className="fig";
   const c=cv(W,F.h||H);c.setAttribute("role","img");const g=X(c);fig.append(c);
   let hc=null,hg=null;if(F.extra){hc=cv(W,F.extra);hc.className="hist";hc.setAttribute("aria-hidden","true");hg=X(hc);fig.append(hc);}
   const ctl=document.createElement("div");ctl.className="figctl";const cap=document.createElement("figcaption");
   const st={};F.info={};
-  const draw=()=>{try{F.draw(g,st,hg);}catch(e){}const txt=F.cap(st,F.info||{});cap.textContent=txt;c.setAttribute("aria-label",txt);};
+  const draw=()=>{try{F.draw(g,st,hg);}catch(e){console.warn("figure "+(id||"?")+" failed to draw:",e);}const txt=F.cap(st,F.info||{});cap.textContent=txt;c.setAttribute("aria-label",txt);};
   for(const k of F.ctl){
     if(k.type==="seg"){st[k.k]=k.v;const row=document.createElement("div");row.className="segs";row.setAttribute("role","group");
       k.opts.forEach((o,i)=>{const b=document.createElement("button");b.type="button";b.textContent=o;b.setAttribute("aria-pressed",i===k.v?"true":"false");
@@ -407,7 +407,7 @@ function mountSpec(F,mount){
   if(F.ctl.length)fig.append(ctl);fig.append(cap);mount.append(fig);draw();
   return fig;
 }
-const build=(id,m)=>mountSpec(FIGS[id],m);
+const build=(id,m)=>mountSpec(FIGS[id],m,id);
 window.PathFigs={build,has:id=>!!FIGS[id],mountSpec,
   lib:{W,H,cv,X,lerp,clamp,rng,hex,rgb,mixc,pal,sky,city,ground,trees,pine,clouds,layer,blurred,noise,cityScene,pixels,exposeLUT,figure,granite}};
 })();

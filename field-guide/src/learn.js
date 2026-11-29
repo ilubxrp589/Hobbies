@@ -44,7 +44,7 @@
     if(io){io.disconnect(); io=null;}
     var figs=art.querySelectorAll('.lnfig[data-fig]');
     if(!figs.length||!window.LearnFigs||!window.LearnFigs.build) return;
-    function mount(f){ if(f.dataset.mounted) return; f.dataset.mounted='1'; try{ window.LearnFigs.build(f.dataset.fig,f); }catch(e){ f.dataset.mountError='1'; } }
+    function mount(f){ if(f.dataset.mounted) return; f.dataset.mounted='1'; try{ window.LearnFigs.build(f.dataset.fig,f); }catch(e){ f.dataset.mountError='1'; console.warn('learn figure '+f.dataset.fig+' failed to build:',e); } }
     if(!('IntersectionObserver' in window)){ figs.forEach(mount); return; }
     io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ mount(e.target); io.unobserve(e.target); } }); },{rootMargin:'300px'});
     figs.forEach(function(f){ io.observe(f); });
@@ -56,22 +56,24 @@
       art.appendChild(el('h2',null,READING.title));
       var items=L.reading||[];
       if(!items.length) art.appendChild(el('p','lnlede','Reading suggestions will appear here.'));
-      items.forEach(function(r){ art.appendChild(el('p',null,'<a href="'+r.url+'" rel="noopener">'+r.name+'</a>'+(r.what?' — '+r.what:''))); });
+      items.forEach(function(r){ art.appendChild(el('p',null,'<a href="'+r.url+'" target="_blank" rel="noopener">'+r.name+'</a>'+(r.what?' — '+r.what:''))); });
       return;
     }
     var c=chapters.filter(function(x){return x.id===id;})[0]; if(!c) return;
     art.appendChild(el('h2',null,c.title)); art.appendChild(el('p','lnlede',c.lede));
     c.sections.forEach(function(s){
       var sec=el('section','lnsec'); sec.id='learn-'+s.id;
-      sec.appendChild(el('h2',null,s.h)); sec.appendChild(el('p','take',s.take));
+      sec.appendChild(el('h3',null,s.h)); sec.appendChild(el('p','take',s.take));
       if(s.fig&&window.LearnFigs&&window.LearnFigs.has(s.fig)){ var f=el('div','lnfig'); f.dataset.fig=s.fig; sec.appendChild(f); }   // its space is reserved in CSS until it mounts
       s.body.forEach(function(p){ sec.appendChild(el('p',null,p)); });
       if(s.id==='scenes-cards') sec.appendChild(sceneCards());
       if(s.t7&&s.t7.length){ var ul=el('ul','lnt7'); s.t7.forEach(function(t){ ul.appendChild(el('li',null,t)); }); sec.appendChild(ul); }
-      if(s.try){ sec.appendChild(el('p','lntry','<b>Try it.</b> '+s.try.text+(s.try.link?' <a href="'+s.try.link+'">Open</a>':''))); }
+      if(s.try){ var lv=/^#level-([1-6])$/.exec(s.try.link||''); sec.appendChild(el('p','lntry','<b>Try it.</b> '+s.try.text+(lv?' <a href="'+s.try.link+'">Photo path, Level '+lv[1]+' →</a>':''))); }
       art.appendChild(sec);
     });
-    if(c.source) art.appendChild(el('p','lnsource','Read more: <a href="'+c.source.url+'" rel="noopener">'+c.source.name+'</a> — '+c.source.what));
+    if(c.source) art.appendChild(el('p','lnsource','Read more: <a href="'+c.source.url+'" target="_blank" rel="noopener">'+c.source.name+'</a> — '+c.source.what));
+    // any other outside link in the words opens in a new tab too: inside the shared artifact the guide runs in a frame
+    [].forEach.call(art.querySelectorAll('a[href^="http"]'),function(a){ a.target='_blank'; a.rel='noopener'; });
     mountFigs();
   }
   function route(hs){
