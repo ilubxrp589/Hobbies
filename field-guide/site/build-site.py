@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Wrap the built field guide (an artifact page fragment) into a full HTML document for hobbies.halcyon-names.io.
+"""Wrap the built field guide (an artifact page fragment) into a full HTML document for static hosting.
 Usage: build-site.py            -> writes site/out/index.html + robots.txt
-       build-site.py --deploy   -> also copies them into /var/www/hobbies"""
+       build-site.py --deploy   -> also copies them into DEPLOY_DIR, the web server's document root
+                                   (set FIELD_GUIDE_DEPLOY_DIR to use another directory)"""
 import os, sys, shutil
+DEPLOY_DIR = os.environ.get('FIELD_GUIDE_DEPLOY_DIR', '/var/www/hobbies')
 here = os.path.dirname(os.path.abspath(__file__))
 src = os.path.join(here, '..', 'build', 't7-field-guide.html')
 out = os.path.join(here, 'out'); os.makedirs(out, exist_ok=True)
@@ -14,7 +16,7 @@ icon = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
 head = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
         '<meta name="robots" content="noindex,nofollow">'
-        '<meta name="description" content="A field guide to a Canon Rebel T7 and a DJI Mini 5 Pro: the inside of each in 3D, an Atlanta photo path, and drone shots flown for you.">'
+        '<meta name="description" content="A field guide to a Canon Rebel T7 and a DJI Mini 5 Pro: the inside of each in 3D, an Atlanta photo path, drone shots flown for you, and the why behind exposure, lenses, focus, motion and the night sky.">'
         f'<link rel="icon" href="{icon}">'
         '<style>html,body{margin:0}</style></head><body>')
 open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(head + body + '</body></html>\n')
@@ -22,6 +24,6 @@ open(os.path.join(out, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /\n')
 print('built', os.path.getsize(os.path.join(out, 'index.html')), 'bytes')
 if '--deploy' in sys.argv:
     for f in ('index.html', 'robots.txt'):
-        shutil.copy(os.path.join(out, f), os.path.join('/var/www/hobbies', f))
-        os.chmod(os.path.join('/var/www/hobbies', f), 0o644)
-    print('deployed to /var/www/hobbies')
+        shutil.copy(os.path.join(out, f), os.path.join(DEPLOY_DIR, f))
+        os.chmod(os.path.join(DEPLOY_DIR, f), 0o644)
+    print('deployed to', DEPLOY_DIR)

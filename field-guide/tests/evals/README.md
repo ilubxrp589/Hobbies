@@ -1,0 +1,18 @@
+# Browser checks
+
+Each `.json` file here is a JSON array of JavaScript snippets. A headless browser opens the built page (`build/t7-field-guide.html`), then runs the snippets in order, one per step, waiting for the page to finish loading before each one. Every snippet returns a short line of text.
+
+A step that checks something prints `ok=true` when it passes, or prints the value it expects (for example `missingWhy=[]`, or a count such as `figs=2/2`). Steps that only set the scene, such as opening a tab or reloading at a deep link, print what they did. Any uncaught error on the page counts as a failure, even when every line says `ok=true`.
+
+The runner that drives the browser and takes the screenshots is not part of this repository. Any tool that can load a local file, evaluate an expression in the page and print its result can run these files.
+
+| File | What it checks |
+|---|---|
+| `learn-full.json` | Every Learn chapter renders, every diagram mounts, no page-wide horizontal scroll, and each tab shows only its own view |
+| `learn-shell.json`, `learn-shell-focus.json` | Deep links into the Learn tab, the chapter picker, and the teardown sleeping while Learn shows |
+| `learn-figs.json`, `learn-figs-layout.json`, `learn-figs-shots.json` | Each Learn diagram draws, its reserved space matches its mounted size, and a gallery for screenshots |
+| `learn-scenes.json` | The scene cheat sheet: every card complete and none wider than the page |
+| `learn-why.json` | The photo path's "Why? →" links and lesson figures |
+| `path-figs.json` | Every photo path lesson figure paints |
+| `path-why-back.json` | After "Why? →" and Back, the same path lesson is still open |
+| `tabs-mid-width.json` | The four tabs stay on one line with no sideways scroll at in-between widths (run it at 700 and 820 px) |

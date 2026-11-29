@@ -1,8 +1,11 @@
 """Build the combined field guide: the camera teardown (src/teardown.html) with the photo path
-(src/path.html) spliced in as a second tab and the Mini 5 Pro drone (src/drone.html, drone-data.js,
-drone.js) as a third. Path styles are scoped under #pathView and its colour tokens renamed --pp-*,
-so neither page's CSS reaches the other. The drone tab shares the teardown's dark studio styles.
-Output: ../camera/t7-teardown.html (the file published to the shared teardown link)."""
+(src/path.html) spliced in as a second tab, the Mini 5 Pro drone (src/drone.html, drone-data.js,
+drone.js) as a third, and Understanding photography (src/learn.html, learn-calc.js, learn-figs.js,
+learn-data.js, learn.js) as a fourth. Path styles are scoped under #pathView and its colour tokens
+renamed --pp-*, so neither page's CSS reaches the other. The drone tab shares the teardown's dark
+studio styles; the Learn tab's styles are already scoped under #learnView and use the --pp-* tokens.
+Output: build/t7-field-guide.html, an artifact page fragment (site/build-site.py wraps it as a
+full page for static hosting)."""
 import os, re
 
 D = os.path.dirname(os.path.abspath(__file__))
