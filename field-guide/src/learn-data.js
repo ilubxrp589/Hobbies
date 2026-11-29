@@ -238,7 +238,7 @@ chapters:[
    t7:[
     "Self-timer: press the <b>Drive button</b> (the left cross key) and choose the 2-second or 10-second timer. A lamp, beeps and a countdown show it working.",
     "Remote: the RS-60E3 cable switch plugs into the camera's remote terminal and works like the shutter button. The RC-6, RC-1 and RC-5 infrared remotes can't be used with the T7."],
-   try:{text:"With no tripod, set the 2-second timer and brace the camera on a railing at dusk. Shoot the same view at 1/15, 1/4 and 1 s, then zoom in. How slow can you go on that rest?",link:"#level-3"}},
+   try:{text:"With no tripod, set the 2-second timer and brace the camera on a railing at dusk. Shoot the same view at 1/15, 1/4 and 1 s, then zoom in. How slow can you go on that rest?",link:"#level-4"}},
 
   {id:"motion-blur",h:"Freeze it or let it flow",fig:"motion",
    take:"A moving thing records as far as it travels while the shutter is open. Pick the speed for the look you want.",
@@ -275,7 +275,7 @@ chapters:[
    body:[
     "The brightest part of the Milky Way, its <b>core</b>, lies toward the constellation Sagittarius, far to the south. From Atlanta it never climbs more than about 27° above the southern horizon, so a clear, low view to the south matters more than anything else.",
     "It also has to be up while the sky is fully dark, with the sun at least 18° below the horizon (<b>astronomical darkness</b>). The calendar counts the time when the core is more than 10° up in that darkness, and picks each month's best night: the one with the most of those minutes while the moon is down or less than a quarter lit.",
-    "<b>Right now it is out of season.</b> In late November the core is above the horizon only in the daytime. The first window comes back around <b>February</b>, and only briefly, just before dawn. March and April are pre-dawn shoots; by May it is after midnight; June to August it is up from late evening, with June's window the longest at about 6 hours. September and October are short evening shoots, and then it is gone until February.",
+    "<b>Right now it is out of season.</b> In late November the core is not up in a dark sky. The first window comes back around <b>February</b>, and only briefly, just before dawn. March and April are pre-dawn shoots; by May it is after midnight; June to August it is up from late evening, with June's window the longest at about 6 hours. September and October are short evening shoots, and then it is gone until February.",
     "The moon is the other half. A bright moon lights the whole sky and washes the core out, so choose a night when the moon is below the horizon during your window, or only a thin crescent. The calendar does that sum for you."]},
 
   {id:"night-where",h:"Where you can be after dark",
@@ -381,7 +381,7 @@ scenes:[
   when:"An overcast day or dusk; leave before the park closes, 30 minutes after sunset",
   spot:"Vickery Creek dam at Roswell Mill (Chattahoochee River National Recreation Area)",
   lens:"18–55",mode:"M",aperture:"f/11 (f/16 only if you need a longer time; it softens the frame)",
-  shutter:"1/2 s to start, then 1 s and 2 s to compare",iso:"100",
+  shutter:"Start near 1/2 s, then compare 1 s and 2 s",iso:"100",
   focus:"One-Shot on a rock at the water's edge, then MF",
   wb:"Daylight",drive:"2-second timer",
   tripod:"Yes, or a rock or railing and the timer",

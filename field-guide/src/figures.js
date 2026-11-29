@@ -119,19 +119,19 @@ function face(g,cx,cy,hr,o){const sk=o.skin||[201,162,126];
 /* ---------- figures ---------- */
 const FIGS={
  dof:{ctl:[{k:"f",type:"seg",opts:["f/4","f/5.6","f/8","f/11","f/16","f/22"],v:2}],
-  cap:s=>["Only the middle is sharp: the flowers and the skyline both blur. Good for one detail, not a landscape.","Still shallow: the near flowers are soft.","Nearly everything sharp; the nearest flowers are a touch soft.","Near to far looks sharp. This is the landscape sweet spot on your lenses.","Still deep, but every edge has softened a little (diffraction).","Diffraction: the whole frame is softer. Use it only when you need the depth."][s.f],
+  cap:s=>["Only the middle is sharp: the flowers and the skyline both blur. Good for one detail, not a landscape.","Still shallow: the near flowers are soft.","Nearly everything sharp, and about the sharpest stop on your lenses.","Near to far looks sharp. Diffraction has begun trimming fine detail, which you would only see zoomed to 100%.","Still deep, but diffraction now softens every edge a little.","Diffraction: the whole frame is softer. Use it only when you need the depth or a long exposure."][s.f],
   draw(g,s){const f=[4,5.6,8,11,16,22][s.f],t=.36,p=pal(t);
    const bg=layer(c=>{sky(c,p,H*.52,{sun:[W*.82,H*.2,16]});city(c,{p,baseY:H*.52,seed:2,scale:.62,haze:.45});});
    const mid=layer(c=>{c.fillStyle=rgb(mixc(p.ground,[120,150,80],.4));c.fillRect(0,H*.5,W,H*.5);trees(c,H*.56,-20,W+20,{col:mixc(p.tree,[90,110,60],.25),size:48,gap:30,seed:8});
      c.fillStyle=rgb(mixc(p.ground,[150,170,90],.5));c.fillRect(0,H*.56,W,H);});
    const fg=layer(c=>{const r=rng(3);for(let i=0;i<70;i++){const x=r()*W*.55-30,y=H*.78+r()*H*.3,sz=10+r()*16;c.strokeStyle="rgba(60,100,40,.9)";c.lineWidth=3;c.beginPath();c.moveTo(x,y+40);c.lineTo(x+(r()-.5)*10,y);c.stroke();
      c.fillStyle=r()<.5?"#f2d34b":"#e9eef2";for(let k=0;k<6;k++){c.beginPath();c.ellipse(x+Math.cos(k)*sz*.5,y+Math.sin(k)*sz*.5,sz*.36,sz*.2,k,0,7);c.fill();}c.fillStyle="#c98a1b";c.beginPath();c.arc(x,y,sz*.22,0,7);c.fill();}});
-   const fb=Math.max(0,16*(4/f)-4),bb=Math.max(0,8*(4/f)-1.5),diff=f>=16?(f-12)/8*1.6:0;
+   const fb=Math.max(0,16*(4/f)-4),bb=Math.max(0,8*(4/f)-1.5),diff=f>=16?(f-12)/8*1.6:f>=11?.5:0;
    const out=layer(c=>{c.drawImage(blurred(bg,bb),0,0);c.drawImage(mid,0,0);c.drawImage(blurred(fg,fb),0,0);});
    g.drawImage(blurred(out,diff),0,0);}},
 
  iso:{ctl:[{k:"i",type:"seg",opts:["100","400","800","1600","3200","6400"],v:0}],
-  cap:s=>["ISO 100: clean. Use it whenever the camera is steady.","ISO 400: still clean.","ISO 800: grain appears in the dark sky if you look closely.","ISO 1600: visible grain, still very usable handheld at night.","ISO 3200: grain and some colour speckle. Your practical ceiling.","ISO 6400: heavy grain and colour noise. Better a tripod at ISO 100."][s.i],
+  cap:s=>["ISO 100: clean. Use it whenever the camera is steady.","ISO 400: still clean.","ISO 800: grain appears in the dark sky if you look closely.","ISO 1600: visible grain. Judge it at the size you will print.","ISO 3200: grain and some colour speckle.","ISO 6400: heavy grain and colour noise. Better a tripod at ISO 100."][s.i],
   draw(g,s){const iso=[100,400,800,1600,3200,6400][s.i];cityScene(g,.93,{seed:3,horizon:H*.7});
    for(let i=0;i<9;i++){const x=40+i*105,y=H*.7;const gl=g.createRadialGradient(x,y-60,0,x,y-60,70);gl.addColorStop(0,"rgba(255,200,120,.55)");gl.addColorStop(1,"rgba(255,200,120,0)");g.fillStyle=gl;g.fillRect(x-80,y-140,160,160);g.fillStyle="#222";g.fillRect(x-2,y-60,4,60);}
    const c=g.canvas;if(iso>100)noise(c,2.2*Math.pow(iso/100,.62),iso>=1600?Math.pow(iso/1600,1.2)*14:0,iso);}},
@@ -157,8 +157,8 @@ const FIGS={
    g.fillStyle="rgba(0,0,0,.7)";g.fillRect(40,H-40,W-80,40);g.fillStyle="#7bd88f";g.font="600 20px ui-monospace,Menlo,monospace";g.fillText(s.st===0?"Av  1/250  F8.0  ISO 100":s.st===1?"●  1/250  F8.0  ISO 100   focus locked":"●  1/250  F8.0  ISO 100   recomposed",60,H-13);}},
 
  shake:{ctl:[{k:"sh",type:"seg",opts:["1/500","1/250","1/125","1/60","1/30","1/15","1/8","1/4"],v:3},{k:"is",type:"toggle",label:"Stabilizer on"}],
-  cap:(s,info)=>(info.b<1?"Sharp.":info.b<4?"Soft at 100%: fine for a phone screen, not for a print.":"Visibly shaken.")+" At 55 mm your handheld limit is about 1/90 s"+(s.is?", and about 1/6 s with the stabilizer.":"."),
-  draw(g,s){const t=[1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4][s.sh],eff=s.is?t/16:t,b=Math.min(36,Math.max(0,eff/(1/90)-.55)*3.2);this.info={b};
+  cap:(s,info)=>(info.b<1?"Sharp.":info.b<4?"Soft at 100%: fine for a phone screen, not for a print.":"Visibly shaken.")+" At 55 mm your handheld limit is about 1/100 s"+(s.is?", and about 1/40 s with the stabilizer (Canon rates it higher; a lab test measured about 1⅓ stops).":"."),
+  draw(g,s){const t=[1/500,1/250,1/125,1/60,1/30,1/15,1/8,1/4][s.sh],eff=s.is?t/2.5:t,b=Math.min(36,Math.max(0,eff/(1/90)-.55)*3.2);this.info={b};
    const base=this._base||(this._base=layer(c=>{c.save();c.translate(W/2,H*.95);c.scale(1.9,1.9);c.translate(-W/2,-H*.95);cityScene(c,.5,{seed:9,horizon:H*.95});c.restore();}));
    if(b<.6){g.drawImage(base,0,0);return;}const r=rng(12),n=12;let x=0,y=0;g.globalAlpha=1;g.drawImage(base,0,0);g.globalAlpha=1/n*1.6;
    for(let i=0;i<n;i++){x+=(r()-.5)*b*.7;y+=(r()-.45)*b*.7;g.drawImage(base,x,y);}g.globalAlpha=1;}},
@@ -253,7 +253,7 @@ const FIGS={
      for(let i=0;i<d.length;i+=4){d[i]*=fr;d[i+1]*=fg;d[i+2]*=fb;}});}},
 
  trails:{ctl:[{k:"t",type:"seg",opts:["1/60 s","1/4 s","1 s","4 s","15 s","30 s"],v:4}],
-  cap:s=>["Frozen: you see cars, not light.","The headlights begin to smear.","Short streaks with ghosts of cars.","Streaks run most of the road; the cars have vanished.","Rivers of light: white coming, red going.","Full trails, and the sky is starting to over-brighten. 15 s was enough here."][s.t],
+  cap:s=>["Frozen: you see cars, not light.","The headlights begin to smear.","Short streaks with ghosts of cars.","Streaks run most of the road; the cars have vanished.","Rivers of light: white coming, red going.","Full trails, and the sky is starting to over-brighten. About 4 s is enough for night traffic at f/11."][s.t],
   draw(g,s){const t=[1/60,1/4,1,4,15,30][s.t];cityScene(g,.72+(s.t>=5?-.03:0),{seed:2,horizon:H*.42,scale:.72,haze:.4});
    const B=(u,lane)=>{const p0=[W*.05,H],p1=[W*.35,H*.62],p2=[W*.6,H*.5],p3=[W*.92,H*.44];const v=1-u;const x=v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],y=v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1];const w=lerp(1,.12,u);return[x+lane*80*w*.6,y+lane*70*w,w];};
    g.fillStyle="#1d2030";g.beginPath();for(let i=0;i<=40;i++){const [x,y]=B(i/40,-1.6);i?g.lineTo(x,y):g.moveTo(x,y);}for(let i=40;i>=0;i--){const [x,y]=B(i/40,1.6);g.lineTo(x,y);}g.fill();

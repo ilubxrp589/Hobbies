@@ -20,6 +20,7 @@ const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","De
 const MONL=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const nearest=(arr,v,f)=>{let b=0;arr.forEach((x,i)=>{if(Math.abs(Math.log(f(x)/v))<Math.abs(Math.log(f(arr[b])/v)))b=i;});return b;};
 const shIdx=s=>nearest(SH,s,x=>x.s);
+const frac=x=>{const w=Math.floor(x),r=x-w,f=Math.abs(r-1/3)<.05?"⅓":Math.abs(r-2/3)<.05?"⅔":Math.abs(r-.5)<.05?"½":"";return f?(w?w:"")+f:x.toFixed(1);};
 const sec=x=>/"$/.test(x.label)?x.label.slice(0,-1)+" s":x.label+" s";
 const fTxt=n=>"f/"+n;
 const short=l=>l.minMm+"–"+l.maxMm;
@@ -217,7 +218,7 @@ const dofcalc={ctl:[{k:"ln",type:"seg",opts:LENS.map(short),v:0},
 function shakeBase(){return layer(c=>{c.save();c.translate(W/2,H*.95);c.scale(2.2,2.2);c.translate(-W/2,-H*.95);cityScene(c,.5,{seed:9,horizon:H*.95});c.restore();});}
 const handheld={ctl:[{k:"ln",type:"seg",opts:LENS.map(short),v:0},{k:"fl",type:"range",min:18,max:55,step:1,v:55,fmt:v=>v+" mm"},{k:"is",type:"toggle",label:"Stabilizer on"}],
  cap(s,i){const f=s.fl,L=i.L;
-  if(L.isStops>0&&s.is)return `With the stabilizer on: Canon rates it at up to ${L.isStops} stops; a lab test measured about 1⅓, so plan on ${sec(i.safe)} at ${f} mm (Canon's figure would allow ${sec(i.rated)}). It steadies your hands, not a moving subject.`;
+  if(L.isStops>0&&s.is)return `With the stabilizer on: Canon rates it at up to ${L.isStops} stops; a lab test measured about ${frac(L.isStopsPractical)}, so plan on ${sec(i.safe)} at ${f} mm (Canon's figure would allow ${sec(i.rated)}). It steadies your hands, not a moving subject.`;
   return `At ${f} mm the rule of thumb is 1 ÷ (1.6 × ${f}) = 1/${Math.round(1/i.base)} s, so ${sec(i.plain)} or faster handheld. `+(L.isStops>0?"Turn the stabilizer on to see what it buys.":`The ${short(L)} has no stabilizer, so that's your limit; slower needs a tripod or a solid rest.`);},
  draw(g,s){const L=LENS[s.ln],has=L.isStops>0;fit(g,s,0,"fl",L.minMm,L.maxMm,v=>v+" mm");
   const tg=g.canvas.parentNode&&g.canvas.parentNode.querySelector(".tgl");if(!has)s.is=false;if(tg){tg.disabled=!has;tg.title=has?"":"This lens has no stabilizer";tg.setAttribute("aria-pressed",s.is?"true":"false");}
@@ -225,7 +226,7 @@ const handheld={ctl:[{k:"ln",type:"seg",opts:LENS.map(short),v:0},{k:"fl",type:"
   this.info={L,base,safe,plain:C.safeShutter(base),rated:C.safeShutter(C.handheldLimitS(s.fl,L.isStops))};
   panel(g);T(g,"Slowest safe shutter speed, handheld",40,60,26,K.mute,{w:700});T(g,sec(safe),36,184,116,s.is?K.green:K.ink,{w:800});
   T(g,"1 ÷ (1.6 × "+s.fl+" mm) = 1/"+Math.round(1/base)+" s",40,238,28,K.mute);
-  if(s.is)T(g,"+ the stabilizer, about 1⅓ stops as measured",40,276,26,K.green,{w:700});T(g,L.name+" at "+s.fl+" mm",40,316,24,K.mute);
+  if(s.is)T(g,"+ the stabilizer, about "+frac(L.isStopsPractical)+" stops as measured",40,276,26,K.green,{w:700});T(g,L.name+" at "+s.fl+" mm",40,316,24,K.mute);
   pill(g,has?(s.is?"Stabilizer on":"Stabilizer off"):"No stabilizer",W-30,44,24,has&&s.is?K.green:K.mute,{right:1});
   g.fillStyle=K.grid;g.fillRect(0,336,W,2);
   // the same detail at five speeds around the limit: one stop faster, the limit, then one to three stops slower
@@ -279,7 +280,7 @@ const OMEGA=7.2921e-5;   // the Earth's turn, radians per second
 const startrail={ctl:[{k:"f",type:"seg",opts:STF.map(f=>f+" mm"),v:0},
   {k:"ap",type:"range",min:0,max:FST.indexOf(8),step:1,v:0,fmt:i=>fTxt(FST[i])},
   {k:"sh",type:"range",min:I1,max:SH.length-1,step:1,v:I15,fmt:i=>sec(SH[i])}],
- cap(s,i){const t=sec(i.sh);let v=i.T<=i.np*1.0001?`At ${t} the stars stay round points, even at 100%.`:i.T<=i.np*1.5?`At ${t} they trail slightly at 100%: fine on a phone, noticeable on a big print.`:`At ${t} the stars trail visibly, even at normal size.`;
+ cap(s,i){const t=sec(i.sh);let v=i.T<=i.np*1.0001?`At ${t} the stars stay round points, even at 100%.`:i.T<=i.np*1.5?`At ${t} are past the NPF time, so trails start to show at 100% and on a big print. The "short trails" band up to 1.5× is illustrative, not a measured limit.`:`At ${t} the stars trail visibly, even at normal size.`;
   return `${i.f} mm at f/${i.N} on the ${short(i.l)}: the NPF rule allows ${i.np.toFixed(1)} s and the 500 rule ${i.r5.toFixed(1)} s. ${v} On the T7's 24 MP sensor, NPF is the better guide.`;},
  draw(g,s){const f=STF[s.f],bl=bestLens(f);fit(g,s,0,"ap",bl.i,FST.indexOf(8),i=>fTxt(FST[i]));
   const N=FST[s.ap],sh=SH[s.sh],T_=sh.s,np=C.npf({focalMm:f,fNumber:N}),r5=C.rule500(f);this.info={f,N,T:T_,np,r5,l:bl.l,sh};

@@ -67,6 +67,8 @@ summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
 details[open] summary::after{content:"–"}
 details p{margin-top:8px;color:var(--ink);opacity:.9}
 summary .hasfig{margin-left:auto;align-self:center;width:13px;height:9px;border:1.5px solid var(--gold);border-radius:2px;box-sizing:border-box}
+details p.why{margin-top:8px;font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+details p.why a{color:var(--blue)}
 /* lesson illustrations */
 .fig{margin:12px 0 6px;display:flex;flex-direction:column;gap:8px}
 .fig canvas{display:block;width:100%;height:auto;border-radius:8px;background:#101216}
@@ -231,7 +233,7 @@ summary .hasfig{margin-left:auto;align-self:center;width:13px;height:9px;border:
         <h3>Set the camera up once</h3>
         <ul class="check">
           <li>Image quality: RAW + Large JPEG.</li>
-          <li>Playback: highlight alert on, so blown-out areas blink.</li>
+          <li>Playback: press Display until the shooting-information screen shows; blown-out areas blink there. It is a playback display, not a menu setting.</li>
           <li>Live View: grid display on, for level horizons.</li>
           <li>Auto Lighting Optimizer off while you learn. It brightens JPEGs and hides what the exposure really did.</li>
           <li>Picture Style Neutral or Standard. You'll set the look when editing.</li>
@@ -269,18 +271,18 @@ const LEVELS=[
  goal:"Run the camera in Av and M without thinking, and bring home files that are sharp and exposed on purpose.",
  film:"Exposure works like setting a scene's key light. Decide what must keep detail, usually the sky, and let the rest fall where it falls.",
  lessons:[
-  ["Aperture is depth","f/8 to f/11 is the sharpest range on all three of your lenses and keeps near and far in focus. Past f/16 everything softens slightly (diffraction). Open up to f/4–5.6 only when you want one detail to stand apart."],
-  ["ISO is the last resort","Use ISO 100 whenever the camera is steady. Handheld at night the T7 stays clean to about ISO 1600 and is usable at 3200."],
+  ["Aperture is depth","Around f/8 is the sweet spot on your lenses: sharp from corner to corner, with plenty of depth. The T7's small pixels start to out-resolve the light itself around f/5.5–f/8, but that isn't the same as visibly soft: f/11 is plain at 100% yet fine on a phone or a normal print, and f/16 and smaller shows at normal size. Go that small only when you need the depth. Open up to f/4–5.6 only when you want one detail to stand apart."],
+  ["ISO is the last resort","Use ISO 100 whenever the camera is steady. How high you can go is your call: shoot the same night scene at rising ISOs, look at each at 100%, and note the highest one you'd still print."],
   ["The histogram is your light meter","The back screen lies in bright sun and flatters at night; the histogram doesn't. Keep anything important off the right wall, and watch for the blinking highlight alert."],
   ["Focus on purpose","Use One Shot AF with the centre point, the most reliable of the nine. Focus, keep the half-press, recompose. In the dark, switch to Live View, magnify 10×, and focus by hand."],
-  ["Your handheld limit","Roughly 1 ÷ (1.6 × focal length): 1/30 s at 18 mm, 1/90 s at 55 mm, 1/500 s at 300 mm. The 18–55's stabilizer buys about four stops on top; the other two lenses have none."],
+  ["Your handheld limit","Roughly 1 ÷ (1.6 × focal length): 1/30 s at 18 mm, 1/100 s at 55 mm, 1/500 s at 300 mm. Canon rates the 18–55's stabilizer at four stops, but a lab test measured about 1⅓, so plan on that. The other two lenses have none."],
   ["People: the long end and the near eye", "For a portrait, step back and zoom the 28–105 to 85–105 mm: faces look natural and the background softens. Up close at 18 mm, noses swell. Focus on the nearer eye with the centre point, then recompose. In bright sun, move your friend into open shade, facing the open sky."],
   ["Patterns: square to the surface", "For a repeat to read as a pattern, stand square to it, with the back of the camera parallel to the wall. Turn on the Live View grid and line it up with the bricks or windows. Tilt even a little and the lines start to converge."]],
  check:["Sharp where it matters, checked at 100% on the screen","Nothing important blinking on the highlight alert","Level horizon","Exposure looks chosen, not accepted","Shot in RAW, and the file kept"],
  a:[
   {id:"1c1",kind:"city",title:"One frame, three exposures",place:"Peachtree Street, Midtown",q:"Peachtree Street Midtown Atlanta",when:"A bright afternoon",lens:"18–55",exif:"Av · f/8 · ISO 100 · EC −1 / 0 / +1",task:"Pick one street scene with bright sky and shaded sidewalk. Shoot it at exposure compensation −1, 0 and +1, and read each histogram before you move on.",bring:"The frame you think is exposed best, and why."},
   {id:"1n1",kind:"nature",title:"Sharp from front to back",place:"Piedmont Park meadow and oaks",q:"Piedmont Park Atlanta",when:"Morning",lens:"18–55 at 18 mm",exif:"Av · f/4, f/8, f/16 · ISO 100",task:"Find a foreground subject 1–2 m away with trees behind it. Focus a third of the way into the scene and shoot at f/4, f/8 and f/16. Zoom in on the screen and compare what's sharp.",bring:"The frame where the foreground and the trees are both sharp."},
-  {id:"1c2",kind:"city",title:"Night, handheld",place:"Fox Theatre marquee, Peachtree Street",q:"Fox Theatre Atlanta",when:"After dark",lens:"18–55, stabilizer on",exif:"Av · f/4 · ISO up to 3200",task:"Shoot the marquee lights handheld. Step the shutter speed down (1/60, 1/30, 1/15, 1/8) and find where your frames stop being sharp. That's your handheld limit at this focal length.",bring:"Your slowest sharp frame, with its shutter speed."},
+  {id:"1c2",kind:"city",title:"Night, handheld",place:"Fox Theatre marquee, Peachtree Street",q:"Fox Theatre Atlanta",when:"After dark",lens:"18–55, stabilizer on",exif:"Av · f/4 · ISO as high as your own test allows",task:"Shoot the marquee lights handheld. Step the shutter speed down (1/60, 1/30, 1/15, 1/8) and find where your frames stop being sharp. That's your handheld limit at this focal length.",bring:"Your slowest sharp frame, with its shutter speed."},
   {id:"1n2",kind:"nature",title:"Expose for the bright part",place:"Morningside Nature Preserve, by the suspension bridge",q:"Morningside Nature Preserve Atlanta",when:"Early morning, sun low through the trees",lens:"18–55",exif:"M · f/8 · ISO 200 · shutter by histogram",task:"Shoot in full manual. Set the exposure so the sunlit leaves don't blink and let the shadows go dark. Then shoot the same spot with the sun behind you.",bring:"One backlit and one front-lit frame of the same spot."},
   {id:"1p1",kind:"people",title:"A friend in open shade",place:"Piedmont Park, the Meadow's edge under the big oaks",q:"Piedmont Park Meadow Atlanta",when:"A sunny afternoon",lens:"28–105 at 85–105 mm",exif:"Av · f/5.6 · ISO 100–400 · centre AF point on the near eye",task:"Shoot your friend in direct sun, then a few steps into the shade of a tree, facing the open sky. Focus on the nearer eye, recompose, and check each face on the highlight alert. A personal shoot needs no permit in a city park.",bring:"One of each, and which one flatters the face."},
   {id:"1g1",kind:"pattern",title:"Square to a repeat",place:"Ponce City Market's brick and windows, from Ponce de Leon Avenue",q:"Ponce City Market Atlanta",when:"Overcast, or any time the wall is in shade",lens:"28–105",exif:"Av · f/8 · ISO 100–200 · Live View grid on",task:"Fill the frame with the repeating windows. Stand square to the wall so every line runs parallel to the frame's edges, then shoot one frame tilted 15° on purpose.",bring:"The square frame, sharp in all four corners at 100%, and the tilted one."}]},
@@ -290,7 +292,7 @@ const LEVELS=[
  lessons:[
   ["Build layers","Foreground, middle and background give a flat photo depth. Get low and close to the foreground; it's the part most beginners leave out."],
   ["Lines that lead","Roads, rails, the BeltLine, rivers and railings. Let a line enter near a corner and run toward the subject."],
-  ["Lens choice is composition","At 18 mm the foreground looms and distances stretch. At 200–300 mm distant things stack together (compression). Walk to change the view; zoom to change the relationship."],
+  ["Lens choice is composition","Where you stand decides how near and far things relate; the lens only decides how much of that view you keep. Close to a foreground at 18 mm, it looms. From far back at 200–300 mm you crop a small piece and distant things stack together (compression). Walk to change the relationship; zoom to change the framing."],
   ["Walk the edges","Before you press, trace the frame's border: a cut-off pole, a bright sign or a half car pulls the eye out of the picture."],
   ["Keep buildings standing","Hold the camera level, back vertical, so towers don't lean. Step back or go wider and crop later, rather than tilting up."],
   ["People: small figure, big place", "One person, small in the frame, tells the viewer how big everything is. Put them on a third against a clean background (sky, granite, water), facing into the frame, in one strong colour. About a twentieth of the frame's height is plenty."],
@@ -328,7 +330,7 @@ const LEVELS=[
  lessons:[
   ["The tripod routine","ISO 100, f/8–f/11. Stabilizer off on the 18–55 (it can add blur on a tripod). 2-second timer or the Camera Connect app. Focus in Live View at 10×, then flip the lens to MF so it doesn't refocus."],
   ["Live View keeps the mirror up","Shooting from Live View avoids the shake of the mirror flipping up, the same mirror you watched in the teardown."],
-  ["Light trails","10–30 s at blue hour or night. Start at 15 s, f/11, ISO 100, and adjust from the histogram."],
+  ["Light trails","A few seconds to 30 s at blue hour or night. For night traffic start near 4 s at f/11, ISO 100, and adjust from the histogram. Longer needs a darker scene or a smaller aperture."],
   ["Silky water","1/2 s to 2 s. In daylight you need an ND filter; at dusk you may not. A polarizer cuts glare on wet rock and takes about 1.5 stops off."],
   ["Bracketing","When the sky is far brighter than the ground, the T7's auto bracketing (AEB) fires three frames up to ±2 stops apart. You'll merge them in Level 5."],
   ["Past 30 seconds","Use Bulb with the Camera Connect app. Long exposure noise reduction doubles the wait; try a frame with it on and off."],
@@ -487,6 +489,9 @@ function renderStrip(){
   }));
 }
 /* lesson illustrations (figures.js), drawn the first time a lesson is opened */
+const WHYMAP={"Aperture is depth":"focus-aperture","ISO is the last resort":"exposure-trade","The histogram is your light meter":"exposure-meter","Focus on purpose":"focus-af","Your handheld limit":"motion-handheld",
+ "Lens choice is composition":"lenses-perspective","Golden hour":"exposure-examples","Blue hour":"exposure-examples","Plan the light":"exposure-examples","White balance":"exposure-wb",
+ "The tripod routine":"motion-tripod","Live View keeps the mirror up":"motion-tripod","Light trails":"motion-blur","Silky water":"motion-blur","Bracketing":"exposure-raw","Past 30 seconds":"motion-long"};
 const FIGMAP={"Aperture is depth":"dof","ISO is the last resort":"iso","The histogram is your light meter":"histo","Focus on purpose":"af","Your handheld limit":"shake",
  "Build layers":"layers","Lines that lead":"lines","Lens choice is composition":"compress","Walk the edges":"edges","Keep buildings standing":"verticals",
  "Golden hour":"golden","Blue hour":"bluehour","Weather is your lighting crew":"weather","Plan the light":"sunplan","White balance":"wb",
@@ -496,6 +501,7 @@ const FIGMAP={"Aperture is depth":"dof","ISO is the last resort":"iso","The hist
  "People: light on a face":"facelight","People: flash and the sky":"flashamb","Patterns: paint with motion":"icm"};
 function lesson(ls,open){
   const fig=FIGMAP[ls[0]], d=h("details",open?{open:true}:null,h("summary",null,ls[0]),h("p",null,ls[1]));
+  if(WHYMAP[ls[0]]) d.append(h("p",{class:"why"},h("a",{href:"#learn-"+WHYMAP[ls[0]]},"Why? →")));
   if(ls[0]==="Live View keeps the mirror up") d.append(h("p",null,h("a",{href:"#teardown"},"See the mirror flip in the 3D teardown →")));
   if(fig&&window.PathFigs&&window.PathFigs.has(fig)){
     let built=false; const mount=h("div",{class:"figmount"});d.append(mount);
