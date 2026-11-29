@@ -50,8 +50,23 @@ html.on-learn body{background:var(--pp-paper)}
 #learnView .lntry{font-size:14.5px;padding:10px 14px;border:1px dashed var(--pp-line);border-radius:8px}
 #learnView .lnsource{font-size:13.5px;color:var(--pp-muted);padding-top:8px;border-top:1px solid var(--pp-line)}
 #learnView .lnsource a{overflow-wrap:anywhere}
+/* scene cheat sheet: one card per scene, settings as a label/value list that stays narrow on a phone */
+#learnView .lnscenes{display:flex;flex-direction:column;gap:12px;min-width:0}
+#learnView .lnscene{display:flex;flex-direction:column;gap:9px;min-width:0;padding:14px 16px 15px;border:1px solid var(--pp-line);border-top:3px solid var(--pp-gold);border-radius:8px;background:var(--pp-card)}
+#learnView .lnscene h3{font-size:18px;line-height:1.2;font-weight:750;font-stretch:106%}
+#learnView .lnscene p{font-size:14.5px;overflow-wrap:break-word}
+#learnView .lnscene .lnwhen{margin-top:-4px;color:var(--pp-muted)}
+#learnView .lnscene .lnspot{color:var(--pp-muted)}
+#learnView .lnscene .lnspot b{color:var(--pp-ink);font-weight:650}
+#learnView .lnset{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;padding:10px 0;border-top:1px solid var(--pp-line);border-bottom:1px solid var(--pp-line)}
+#learnView .lnset div{display:contents}
+#learnView .lnset dt{font-family:var(--pp-mono);font-size:11px;line-height:1.9;letter-spacing:.08em;text-transform:uppercase;color:var(--pp-muted)}
+#learnView .lnset dd{margin:0;font-size:14.5px;line-height:1.45;min-width:0;overflow-wrap:break-word}
+#learnView .lnscene .lnfix{padding:9px 12px;border-left:3px solid var(--pp-warn);background:var(--pp-paper);border-radius:0 6px 6px 0}
+#learnView .lnscene .lnflash{padding:9px 12px;border:1px dashed var(--pp-line);border-radius:6px;white-space:pre-line}
 @media (max-width:900px){ #learnView .lnpick{grid-template-columns:repeat(4,minmax(0,1fr))} }
-@media (max-width:520px){ #learnView .lnpick{grid-template-columns:repeat(2,minmax(0,1fr))} #learnView h2{font-size:22px} }
+@media (max-width:520px){ #learnView .lnpick{grid-template-columns:repeat(2,minmax(0,1fr))} #learnView h2{font-size:22px}
+  #learnView .lnscene{padding:12px 13px 13px} #learnView .lnset{gap:4px 10px} #learnView .lnset dt{font-size:10.5px} }
 @media (max-width:531px){
   #learnView .lnfig[data-fig=expo]{--lnrest:223px} #learnView .lnfig[data-fig=fov]{--lnrest:122px} #learnView .lnfig[data-fig=stand]{--lnrest:181px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:186px}
   #learnView .lnfig[data-fig=handheld]{--lnrest:160px} #learnView .lnfig[data-fig=motion]{--lnrest:143px} #learnView .lnfig[data-fig=startrail]{--lnrest:183px} #learnView .lnfig[data-fig=skycal]{--lnrest:143px} }

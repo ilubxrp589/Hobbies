@@ -6,6 +6,26 @@
   var chapters=L.chapters.slice().sort(function(a,b){return a.n-b.n;});
   var READING={id:'reading',n:null,title:'Further reading',short:'Where to learn more'};
   function el(tag,cls,html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
+  function tx(tag,cls,text){var e=el(tag,cls); e.textContent=text; return e;}
+  function labelled(cls,label,text){var p=el('p',cls); p.appendChild(tx('b',null,label)); p.appendChild(document.createTextNode(' '+text)); return p;}
+  // the cheat-sheet cards: scene fields are plain text, so they go in as text, not HTML
+  var SET=[['Lens','lens'],['Mode','mode'],['Aperture','aperture'],['Shutter','shutter'],['ISO','iso'],['Focus','focus'],['White balance','wb'],['Drive','drive'],['Tripod','tripod']];
+  function sceneCards(){
+    var g=el('div','lnscenes');
+    (L.scenes||[]).forEach(function(s){
+      var c=el('article','lnscene'); c.dataset.scene=s.id;
+      c.appendChild(tx('h3',null,s.title)); c.appendChild(tx('p','lnwhen',s.when));
+      if(s.spot) c.appendChild(labelled('lnspot','Where:',s.spot));
+      var dl=el('dl','lnset');
+      SET.forEach(function(f){ var r=el('div'); r.appendChild(tx('dt',null,f[0])); r.appendChild(tx('dd',null,s[f[1]])); dl.appendChild(r); });
+      c.appendChild(dl);
+      if(s.flash) c.appendChild(labelled('lnflash','Flash:',s.flash));
+      c.appendChild(labelled('lnwhy','Why:',s.why));
+      c.appendChild(labelled('lnfix','If it’s too dark, change this first:',s.fixFirst));
+      g.appendChild(c);
+    });
+    return g;
+  }
   function frames(){
     if(pick.children.length){   // built once, so keyboard focus survives a chapter change
       [].forEach.call(pick.children,function(b){ b.setAttribute('aria-current',b.dataset.ch===open?'true':'false'); });
@@ -36,7 +56,7 @@
       art.appendChild(el('h2',null,READING.title));
       var items=L.reading||[];
       if(!items.length) art.appendChild(el('p','lnlede','Reading suggestions will appear here.'));
-      items.forEach(function(r){ art.appendChild(el('p',null,'<a href="'+r.url+'" rel="noopener">'+r.name+'</a>'+(r.what?' - '+r.what:''))); });
+      items.forEach(function(r){ art.appendChild(el('p',null,'<a href="'+r.url+'" rel="noopener">'+r.name+'</a>'+(r.what?' — '+r.what:''))); });
       return;
     }
     var c=chapters.filter(function(x){return x.id===id;})[0]; if(!c) return;
@@ -46,11 +66,12 @@
       sec.appendChild(el('h2',null,s.h)); sec.appendChild(el('p','take',s.take));
       if(s.fig&&window.LearnFigs&&window.LearnFigs.has(s.fig)){ var f=el('div','lnfig'); f.dataset.fig=s.fig; sec.appendChild(f); }   // its space is reserved in CSS until it mounts
       s.body.forEach(function(p){ sec.appendChild(el('p',null,p)); });
+      if(s.id==='scenes-cards') sec.appendChild(sceneCards());
       if(s.t7&&s.t7.length){ var ul=el('ul','lnt7'); s.t7.forEach(function(t){ ul.appendChild(el('li',null,t)); }); sec.appendChild(ul); }
       if(s.try){ sec.appendChild(el('p','lntry','<b>Try it.</b> '+s.try.text+(s.try.link?' <a href="'+s.try.link+'">Open</a>':''))); }
       art.appendChild(sec);
     });
-    if(c.source) art.appendChild(el('p','lnsource','Further reading: <a href="'+c.source.url+'" rel="noopener">'+c.source.name+'</a> - '+c.source.what));
+    if(c.source) art.appendChild(el('p','lnsource','Read more: <a href="'+c.source.url+'" rel="noopener">'+c.source.name+'</a> — '+c.source.what));
     mountFigs();
   }
   function route(hs){
