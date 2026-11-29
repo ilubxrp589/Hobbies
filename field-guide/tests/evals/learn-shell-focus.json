@@ -1,0 +1,5 @@
+[
+"(async()=>{location.hash='learn-exposure';await new Promise(r=>setTimeout(r,400));window.scrollTo(0,document.documentElement.scrollHeight);await new Promise(r=>setTimeout(r,200));const b=document.querySelector('.lnframe[data-ch=night]');b.focus();b.click();await new Promise(r=>setTimeout(r,500));const pt=document.getElementById('lnPick').getBoundingClientRect().top+scrollY;return `dy=${Math.abs(scrollY-pt)<=100} focus=${document.activeElement===b} chap=${document.querySelector('.lnframe[aria-current=true]').dataset.ch}`})()",
+"(()=>{location.hash='learn-zzz-bad';location.reload();return 'reloading'})()",
+"(()=>`chap=${document.querySelector('.lnframe[aria-current=true]')?.dataset.ch} h=${document.querySelector('#lnArticle h2')?.textContent}`)()"
+]

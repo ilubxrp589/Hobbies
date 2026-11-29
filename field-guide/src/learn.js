@@ -7,7 +7,10 @@
   var READING={id:'reading',n:null,title:'Further reading',short:'Where to learn more'};
   function el(tag,cls,html){var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;}
   function frames(){
-    pick.innerHTML='';
+    if(pick.children.length){   // built once, so keyboard focus survives a chapter change
+      [].forEach.call(pick.children,function(b){ b.setAttribute('aria-current',b.dataset.ch===open?'true':'false'); });
+      return;
+    }
     chapters.concat([READING]).forEach(function(c,i){
       var b=el('button','lnframe'); b.type='button'; b.dataset.ch=c.id;
       b.appendChild(el('span','no',c.n?'Chapter '+c.n:'More'));
@@ -27,7 +30,8 @@
     figs.forEach(function(f){ io.observe(f); });
   }
   function renderChapter(id){
-    open=id; frames(); art.innerHTML='';
+    if(io){io.disconnect(); io=null;}
+    open=id; frames(); art.innerHTML='';   // innerHTML below only takes our own authored strings from learn-data.js
     if(id==='reading'){
       art.appendChild(el('h2',null,READING.title));
       var items=L.reading||[];
@@ -52,11 +56,14 @@
   function route(hs){
     var m=/^#learn(?:-([a-z]+)(?:-(.+))?)?$/.exec(hs||'')||[];
     var ids=chapters.map(function(c){return c.id;}).concat(['reading']);
-    var ch=ids.indexOf(m[1])>=0?m[1]:chapters[0].id;
+    var ch=ids.indexOf(m[1])>=0?m[1]:(chapters[0]||{}).id;
+    if(!chapters.length) return;
+    var changed=open!==null&&open!==ch;
     if(open!==ch) renderChapter(ch);
+    if(changed&&!m[2]) pick.scrollIntoView({block:'start'});
     if(m[2]){
       var t=document.getElementById('learn-'+ch+'-'+m[2]);
-      if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); },0);
+      if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); requestAnimationFrame(function(){ t.scrollIntoView({block:'start'}); }); },0);   // again after layout settles
     }
   }
   window.LearnTab={route:route,sectionIds:function(){ return [].map.call(art.querySelectorAll('.lnsec'),function(s){return s.id.slice(6);}); }};
