@@ -1,0 +1,5 @@
+[
+"(()=>{location.hash='level-1';return 'open path'})()",
+"(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const out=[];let total=0,painted=0;for(let lv=1;lv<=6;lv++){location.hash='level-'+lv;await w(700);const ds=[...document.querySelectorAll('#pathView details')].filter(d=>d.querySelector('.hasfig'));ds.forEach(d=>{if(!d.open)d.open=true;});await w(1500);let n=0,p=0;ds.forEach(d=>{const c=d.querySelector('.fig canvas');if(!c)return;n++;const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lit=0;for(let i=3;i<x.length;i+=4000)if(x[i]>0)lit++;if(lit>10)p++;});total+=n;painted+=p;out.push('L'+lv+':'+p+'/'+n+'/'+ds.length);}return `path figures painted=${painted} built=${total} `+out.join(' ')})()",
+"(()=>{const d=[...document.querySelectorAll('#pathView details')].find(x=>x.querySelector('.fig canvas'));d.scrollIntoView({block:'start'});window.scrollBy(0,-60);return 'shown: '+d.querySelector('summary').textContent})()"
+]

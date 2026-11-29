@@ -385,8 +385,9 @@ const FIGS={
 };
 
 /* ---------- mounting ---------- */
-function build(id,mount){
-  const F=FIGS[id];if(!F)return;
+/* mountSpec(spec, mount) draws any {ctl, cap, draw} spec (the Learn tab's diagrams use it too) */
+function mountSpec(F,mount){
+  if(!F)return;
   const fig=document.createElement("figure");fig.className="fig";
   const c=cv(W,F.h||H);c.setAttribute("role","img");const g=X(c);fig.append(c);
   let hc=null,hg=null;if(F.extra){hc=cv(W,F.extra);hc.className="hist";hc.setAttribute("aria-hidden","true");hg=X(hc);fig.append(hc);}
@@ -404,6 +405,9 @@ function build(id,mount){
       let pend=false;r.oninput=()=>{st[k.k]=+r.value;out.textContent=k.fmt(+r.value);r.setAttribute("aria-label",k.fmt(+r.value));if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;draw();});}};
       lab.append(r,out);ctl.append(lab);}}
   if(F.ctl.length)fig.append(ctl);fig.append(cap);mount.append(fig);draw();
+  return fig;
 }
-window.PathFigs={build,has:id=>!!FIGS[id]};
+const build=(id,m)=>mountSpec(FIGS[id],m);
+window.PathFigs={build,has:id=>!!FIGS[id],mountSpec,
+  lib:{W,H,cv,X,lerp,clamp,rng,hex,rgb,mixc,pal,sky,city,ground,trees,pine,clouds,layer,blurred,noise,cityScene,pixels,exposeLUT,figure,granite}};
 })();

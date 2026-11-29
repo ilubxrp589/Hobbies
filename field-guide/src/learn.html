@@ -27,14 +27,37 @@ html.on-learn body{background:var(--pp-paper)}
 #learnView .lnsec{scroll-margin-top:64px;display:flex;flex-direction:column;gap:12px;padding-top:12px;border-top:1px solid var(--pp-line);min-width:0}
 #learnView .take{font-weight:650;padding:10px 14px;border-left:3px solid var(--pp-gold);background:var(--pp-card);border-radius:0 8px 8px 0}
 #learnView .lnfig{width:100%;min-width:0;overflow:hidden;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-card)}
-#learnView .lnfig:empty{display:none}
-#learnView .lnfig canvas{display:block;max-width:100%}
+#learnView .lnfig:not([data-fig]):empty{display:none}
+/* a diagram's space is held before it is drawn (3:2 canvas + controls + caption), so a deep link stays put while diagrams above it mount */
+#learnView .lnfig[data-fig]:empty::before{content:"";display:block;padding-top:calc((100% - 20px) * 2 / 3 + var(--lnrest,150px))}
+/* --lnrest = each diagram's controls + caption, measured at its default setting */
+#learnView .lnfig[data-fig=expo]{--lnrest:176px} #learnView .lnfig[data-fig=fov]{--lnrest:112px} #learnView .lnfig[data-fig=stand]{--lnrest:171px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:159px}
+#learnView .lnfig[data-fig=handheld]{--lnrest:150px} #learnView .lnfig[data-fig=motion]{--lnrest:133px} #learnView .lnfig[data-fig=startrail]{--lnrest:160px} #learnView .lnfig[data-fig=skycal]{--lnrest:133px}
+#learnView .lnfig .fig{margin:0;padding:10px;display:flex;flex-direction:column;gap:10px}
+#learnView .lnfig canvas{display:block;width:100%;height:auto;border-radius:6px;background:#101216;box-shadow:0 0 0 1px var(--pp-line)}
+#learnView .figctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#learnView .segs{display:flex;flex-wrap:wrap;gap:4px}
+#learnView .segs button,#learnView .tgl{all:unset;box-sizing:border-box;cursor:pointer;font-family:var(--pp-mono);font-size:12px;line-height:1.3;padding:6px 10px;border:1px solid var(--pp-line);border-radius:6px;background:var(--pp-paper);color:var(--pp-ink)}
+#learnView .segs button:hover,#learnView .tgl:hover{border-color:var(--pp-muted)}
+#learnView .segs button[aria-pressed="true"],#learnView .tgl[aria-pressed="true"]{background:var(--pp-ink);border-color:var(--pp-ink);color:var(--pp-card)}
+#learnView .segs button:focus-visible,#learnView .tgl:focus-visible{outline:2px solid var(--pp-blue);outline-offset:2px}
+#learnView .tgl:disabled{opacity:.45;cursor:not-allowed;border-color:var(--pp-line)}
+#learnView .figctl label{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:0}
+#learnView .figctl input[type=range]{flex:1;min-width:0;accent-color:var(--pp-blue)}
+#learnView .figctl output{font-family:var(--pp-mono);font-size:12px;white-space:nowrap;color:var(--pp-ink);min-width:9ch}
+#learnView .fig figcaption{font-size:14px;line-height:1.5;color:var(--pp-muted)}
 #learnView .lnt7{margin:0;padding:10px 14px 10px 30px;border:1px solid var(--pp-line);border-radius:8px;background:var(--pp-card);font-size:14.5px}
 #learnView .lntry{font-size:14.5px;padding:10px 14px;border:1px dashed var(--pp-line);border-radius:8px}
 #learnView .lnsource{font-size:13.5px;color:var(--pp-muted);padding-top:8px;border-top:1px solid var(--pp-line)}
 #learnView .lnsource a{overflow-wrap:anywhere}
 @media (max-width:900px){ #learnView .lnpick{grid-template-columns:repeat(4,minmax(0,1fr))} }
 @media (max-width:520px){ #learnView .lnpick{grid-template-columns:repeat(2,minmax(0,1fr))} #learnView h2{font-size:22px} }
+@media (max-width:531px){
+  #learnView .lnfig[data-fig=expo]{--lnrest:223px} #learnView .lnfig[data-fig=fov]{--lnrest:122px} #learnView .lnfig[data-fig=stand]{--lnrest:181px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:186px}
+  #learnView .lnfig[data-fig=handheld]{--lnrest:160px} #learnView .lnfig[data-fig=motion]{--lnrest:143px} #learnView .lnfig[data-fig=startrail]{--lnrest:183px} #learnView .lnfig[data-fig=skycal]{--lnrest:143px} }
+@media (max-width:461px){
+  #learnView .lnfig[data-fig=expo]{--lnrest:257px} #learnView .lnfig[data-fig=fov]{--lnrest:166px} #learnView .lnfig[data-fig=stand]{--lnrest:235px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:225px}
+  #learnView .lnfig[data-fig=handheld]{--lnrest:184px} #learnView .lnfig[data-fig=motion]{--lnrest:160px} #learnView .lnfig[data-fig=startrail]{--lnrest:250px} #learnView .lnfig[data-fig=skycal]{--lnrest:177px} }
 </style>
 <div class="lnwrap">
   <header>

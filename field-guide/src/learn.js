@@ -44,7 +44,7 @@
     c.sections.forEach(function(s){
       var sec=el('section','lnsec'); sec.id='learn-'+s.id;
       sec.appendChild(el('h2',null,s.h)); sec.appendChild(el('p','take',s.take));
-      if(s.fig){ var f=el('div','lnfig'); f.dataset.fig=s.fig; sec.appendChild(f); }
+      if(s.fig&&window.LearnFigs&&window.LearnFigs.has(s.fig)){ var f=el('div','lnfig'); f.dataset.fig=s.fig; sec.appendChild(f); }   // its space is reserved in CSS until it mounts
       s.body.forEach(function(p){ sec.appendChild(el('p',null,p)); });
       if(s.t7&&s.t7.length){ var ul=el('ul','lnt7'); s.t7.forEach(function(t){ ul.appendChild(el('li',null,t)); }); sec.appendChild(ul); }
       if(s.try){ sec.appendChild(el('p','lntry','<b>Try it.</b> '+s.try.text+(s.try.link?' <a href="'+s.try.link+'">Open</a>':''))); }

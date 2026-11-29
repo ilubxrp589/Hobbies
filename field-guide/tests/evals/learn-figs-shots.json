@@ -1,0 +1,12 @@
+[
+"(()=>{location.hash='learn';return 'open'})()",
+"(()=>{const g=document.createElement('div');g.id='lfGal';g.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start';document.querySelector('#learnView .lnwrap').append(g);LearnFigs.ids.forEach(id=>{const d=document.createElement('div');d.className='lnfig';g.append(d);LearnFigs.build(id,d);});return 'gallery '+g.children.length+' errors='+LearnFigs.errors.length})()",
+"(()=>{document.documentElement.dataset.theme='light';const f=document.querySelectorAll('#lfGal .lnfig')[0];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 0 '+document.documentElement.dataset.theme})()",
+"(()=>{const f=document.querySelectorAll('#lfGal .lnfig')[2];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 2 '+document.documentElement.dataset.theme})()",
+"(()=>{const f=document.querySelectorAll('#lfGal .lnfig')[4];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 4 '+document.documentElement.dataset.theme})()",
+"(()=>{const f=document.querySelectorAll('#lfGal .lnfig')[6];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 6 '+document.documentElement.dataset.theme})()",
+"(()=>{document.documentElement.dataset.theme='dark';const f=document.querySelectorAll('#lfGal .lnfig')[0];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 0 '+document.documentElement.dataset.theme})()",
+"(()=>{const f=document.querySelectorAll('#lfGal .lnfig')[2];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 2 '+document.documentElement.dataset.theme})()",
+"(()=>{const f=document.querySelectorAll('#lfGal .lnfig')[4];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 4 '+document.documentElement.dataset.theme})()",
+"(()=>{const f=document.querySelectorAll('#lfGal .lnfig')[6];f.scrollIntoView({block:'start'});window.scrollBy(0,-56);return 'show 6 '+document.documentElement.dataset.theme})()"
+]
