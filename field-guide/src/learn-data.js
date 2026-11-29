@@ -185,7 +185,7 @@ chapters:[
    try:{text:"In the calculator, set the 18–55 at 18 mm and f/8 and read the hyperfocal distance. Outside, focus on something about 2.5 m away and switch to MF. Shoot a scene with a near rock or bench, then check both the foreground and the far edge at 100%.",link:"#level-1"}},
 
   {id:"focus-diffraction",h:"Diffraction: why f/22 is softer",
-   take:"Squeezing light through a tiny opening spreads it out. On the T7's small pixels that starts to show around f/8 to f/11.",
+   take:"Squeezing light through a tiny opening spreads it out. On the T7's small pixels the light's spot out-resolves the pixels around f/5.5 to f/8, is plain at 100% by f/11, and is still fine on a phone or in a normal print.",
    body:[
     "Light spreads as it passes the edge of the aperture, so even perfect focus makes a small blurred spot rather than a point. The spot is about 2.44 × the wavelength of the light × the f-number across, so it grows as the opening shrinks.",
     "The T7's pixels are 3.72 µm wide. For green light the spot is about 2.9 pixels across at f/8, 4 at f/11, about 6 at f/16 and about 8 at f/22. A common rule of thumb says the blur becomes visible near 2 pixels (about f/5.5 here) and limits fine detail near 3 pixels (about f/8.3).",
