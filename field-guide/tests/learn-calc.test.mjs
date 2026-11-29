@@ -80,7 +80,7 @@ test('coreWindow', () => {
   assert.ok(C.coreWindow('2026-07-15').minutes >= 180);
   const w = C.coreWindow('2027-02-20');
   assert.ok(w);
-  assert.ok(hhmm(w.start) > '03:00', 'start ' + hhmm(w.start));
+  assert.ok(hhmm(w.start) > '03:00' && hhmm(w.start) < '07:00', 'start ' + hhmm(w.start));
   assert.ok(w.start instanceof Date && w.end > w.start);
 });
 
@@ -91,4 +91,52 @@ test('monthGrid', () => {
   assert.equal(g[11].minutes, 0);
   assert.ok(g[6].minutes >= 180, 'July ' + g[6].minutes);
   for (const r of g) if (r.minutes > 0) assert.match(r.bestYmd, /^2026-\d\d-\d\d$/);
+});
+
+// Moon phases from timeanddate.com, "Moon phases 2026" for Atlanta (local EDT):
+// Full Moon Aug 28 00:18; New Moon Sep 10 23:27. Local midnight EDT = 04:00 UTC.
+test('moon altitude at local midnight follows the phase', () => {
+  const lat = 33.749, lon = -84.388;
+  const fullMidnight = new Date('2026-08-28T04:00:00Z');
+  const newMidnight = new Date('2026-09-11T04:00:00Z');
+  assert.ok(C.moonAltDeg(fullMidnight, lat, lon) > 20, 'full ' + C.moonAltDeg(fullMidnight, lat, lon));
+  assert.ok(C.moonAltDeg(newMidnight, lat, lon) < -20, 'new ' + C.moonAltDeg(newMidnight, lat, lon));
+  assert.ok(C.moonIllum(fullMidnight) > 0.98);
+  assert.ok(C.moonIllum(newMidnight) < 0.02);
+});
+
+test('moonIllum is about half at first quarter', () => {
+  const q = new Date(Date.parse('2000-01-06T18:14:00Z') + 7.38 * 86400000);
+  near(C.moonIllum(q), 0.5, 0.1);
+});
+
+// Method: the core (RA 266.405 deg = 17h 45.6m) transits when local sidereal time equals its RA.
+// LST_h = 18.697374558 + 24.06570982441908 * (JD - 2451545) + lon/15 (mod 24), solved for UT.
+test('core transit time matches the sidereal-time calculation', () => {
+  const lon = -84.39, raH = 266.405 / 15;
+  const t0 = Date.parse('2026-07-15T12:00:00Z');
+  const lst = (ms) => (((18.697374558 + 24.06570982441908 * (ms / 86400000 + 2440587.5 - 2451545) + lon / 15) % 24) + 24) % 24;
+  let diff = raH - lst(t0);
+  diff = ((diff % 24) + 24) % 24;
+  const expected = t0 + diff / 1.00273790935 * 3600000;
+  let bestT = t0, bestA = -90;
+  for (let m = 0; m <= 1440; m += 5) {
+    const t = t0 + m * 60000, a = C.coreAltDeg(new Date(t), 33.75, lon);
+    if (a > bestA) { bestA = a; bestT = t; }
+  }
+  near(bestT / 60000, expected / 60000, 20, 'transit minutes');
+});
+
+// timeanddate.com, Atlanta, Aug 2026: astronomical twilight ends 10:01 pm on Aug 10, starts 5:24 am on Aug 11.
+test('sun reaches -18 deg within 10 min of the almanac (2026-08-10)', () => {
+  const t0 = Date.parse('2026-08-10T16:00:00Z');
+  const mins = (d) => { const [h, m] = hhmm(d).split(':').map(Number); return h * 60 + m; };
+  let dusk = null, dawn = null, prev = null;
+  for (let i = 0; i < 1440; i++) {
+    const d = new Date(t0 + i * 60000), below = C.sunAltDeg(d, 33.749, -84.388) < -18;
+    if (prev !== null && below !== prev) { if (below) dusk = mins(d); else dawn = mins(d); }
+    prev = below;
+  }
+  near(dusk, 22 * 60 + 1, 10, 'dusk');
+  near(dawn, 5 * 60 + 24, 10, 'dawn');
 });
