@@ -10,21 +10,6 @@
 
   var T7 = { cropFactor: 1.6, sensorWmm: 22.3, sensorHmm: 14.9, pixelPitchUm: 3.72, cocMm: 0.019 };
 
-  // Straight-line interpolation between Canon's published maximum apertures, clamped to the range.
-  // Step points may be refined from the research notes.
-  function interpMaxF(pts) {
-    return function (focalMm) {
-      if (focalMm <= pts[0][0]) return pts[0][1];
-      for (var i = 1; i < pts.length; i++) {
-        if (focalMm <= pts[i][0]) {
-          var a = pts[i - 1], b = pts[i];
-          return a[1] + (b[1] - a[1]) * (focalMm - a[0]) / (b[0] - a[0]);
-        }
-      }
-      return pts[pts.length - 1][1];
-    };
-  }
-
   // Published maximum-aperture steps: each [up to this focal length in mm, f-number].
   function stepMaxF(steps) {
     return function (focalMm) {
@@ -37,13 +22,15 @@
     // isStops 4: Canon's stated image-stabiliser figure for the EF-S 18-55 IS II.
     // isStopsPractical 1.33: Lenstip measured about 1.3 EV for the same lens, so plans use that
     // (http://www.lenstip.com/304.3-Lens_review-Canon_EF-S_18-55_mm_f_3.5-5.6_IS_II_Build_quality_and_image_stabilization.html).
-    // Aperture steps: The Digital Picture spec tables (lens 763 and 776). The 28-105 keeps its two
-    // sourced end points only; its in-between steps are not confirmed for the original version.
+    // Aperture steps: The Digital Picture spec tables (lens 763 and 776). The 28-105 has only its two
+    // sourced end points (f/3.5 at 28 mm, f/4.5 at 105 mm); its in-between widest stops are not
+    // confirmed for the original version (research U3), so above 28 mm it offers the safe f/4.5,
+    // a stop it reaches at every focal length, and never an invented in-between value.
     // minFocusM: Canon specifications (18-55, 75-300) and the Canon Camera Museum (28-105).
     { id: '1855', name: 'EF-S 18–55 IS II', minMm: 18, maxMm: 55, isStops: 4, isStopsPractical: 1.33, minFocusM: 0.25,
       maxF: stepMaxF([[23, 3.5], [28, 4], [38, 4.5], [46, 5], [55, 5.6]]) },
     { id: '28105', name: 'EF 28–105 USM', minMm: 28, maxMm: 105, isStops: 0, isStopsPractical: 0, minFocusM: 0.5,
-      maxF: interpMaxF([[28, 3.5], [105, 4.5]]) },
+      maxF: stepMaxF([[28, 3.5], [105, 4.5]]) },
     { id: '75300', name: 'EF 75–300 III', minMm: 75, maxMm: 300, isStops: 0, isStopsPractical: 0, minFocusM: 1.5,
       maxF: stepMaxF([[134, 4], [139, 4.5], [239, 5], [300, 5.6]]) }
   ];

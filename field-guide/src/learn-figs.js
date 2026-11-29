@@ -23,7 +23,7 @@ const shIdx=s=>nearest(SH,s,x=>x.s);
 const sec=x=>/"$/.test(x.label)?x.label.slice(0,-1)+" s":x.label+" s";
 const fTxt=n=>"f/"+n;
 const short=l=>l.minMm+"–"+l.maxMm;
-const widest=(l,mm)=>nearest(FST,l.maxF(mm),x=>x);   // index in FST of the widest real stop at this focal length
+const widest=(l,mm)=>nearest(FST,l.maxF(mm),x=>x);   // index in FST of LearnCalc's widest sourced stop at this focal length
 const mTxt=(m,fine)=>m===Infinity?"infinity":m<1||(fine&&m<10)?m.toFixed(2)+" m":m<10?m.toFixed(1)+" m":Math.round(m)+" m";
 const depthTxt=d=>d<1?Math.round(d*100)+" cm":d<10?d.toFixed(1)+" m":Math.round(d)+" m";
 function stopsTxt(x){const n=Math.round(Math.abs(x)*3),w=n/3|0,r=n%3;return (w||"")+["","⅓","⅔"][r]+(n>3?" stops":" stop");}
@@ -273,7 +273,7 @@ const motion={ctl:[{k:"t",type:"seg",opts:["1/1000 s","1/60 s","1/4 s","2 s","15
 
 /* ---------- 7. star trails: the 500 rule and NPF ---------- */
 const STF=[18,24,28,75,105,300],I1=SH.findIndex(x=>x.label==='1"'),I15=SH.findIndex(x=>x.label==='15"');
-// the lens that opens widest at this focal length (on a tie the later one, whose apertures at that end are sourced)
+// the lens that opens widest at this focal length (LearnCalc only gives sourced stops; a tie goes to the later lens)
 function bestLens(mm){let l=null,i=99;LENS.forEach(x=>{if(mm>=x.minMm&&mm<=x.maxMm){const w=widest(x,mm);if(w<=i){i=w;l=x;}}});return {l,i};}
 const OMEGA=7.2921e-5;   // the Earth's turn, radians per second
 const startrail={ctl:[{k:"f",type:"seg",opts:STF.map(f=>f+" mm"),v:0},

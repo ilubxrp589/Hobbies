@@ -46,6 +46,13 @@ test('lens aperture steps follow the sourced spec bands', () => {
   near(C.LENSES[1].maxF(28), 3.5, 1e-9);   // the 28-105 keeps its two sourced end points
 });
 
+test('28-105 offers only its sourced stops: f/3.5 at 28 mm, else the safe f/4.5', () => {
+  const m = C.LENSES[1].maxF;
+  assert.equal(m(28), 3.5);
+  assert.equal(m(50), 4.5);   // its real widest at 50 mm is unconfirmed (research U3), so no in-between value
+  for (let mm = 29; mm <= 105; mm++) assert.equal(m(mm), 4.5, mm + ' mm');
+});
+
 test('practical stabilizer figure and minimum focus', () => {
   assert.deepEqual(C.LENSES.map(l => l.isStopsPractical), [1.33, 0, 0]);
   assert.equal(C.safeShutter(C.handheldLimitS(55, C.LENSES[0].isStopsPractical)).label, '1/40');
