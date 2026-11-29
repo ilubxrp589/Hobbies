@@ -1,0 +1,156 @@
+<style>
+/* ---------- Mini 5 Pro tab: same studio look as the camera teardown ---------- */
+.glc{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.glc:active{cursor:grabbing}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.modeseg button{padding:10px 4px}
+.drow{display:flex;flex-wrap:wrap;gap:8px}
+.drow .plain{flex:1 1 auto;text-align:center}
+.pcard .try{margin-top:10px}
+.pcard .try .plain{border-color:var(--accent);color:var(--accent)}
+.pcard .try .plain:hover{background:rgba(255,180,76,.08)}
+/* the drone-camera inset in the shot worlds: the picture itself is drawn by WebGL underneath this frame */
+.pip{position:absolute;z-index:2;right:16px;bottom:16px;pointer-events:none;box-sizing:border-box;border:1px solid rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pip::before,.pip::after{content:"";position:absolute;width:14px;height:14px;border:2px solid #fff}
+.pip::before{left:6px;top:6px;border-right:0;border-bottom:0}
+.pip::after{right:6px;bottom:6px;border-left:0;border-top:0}
+.pip .rec{position:absolute;left:12px;top:-24px;font:500 11px/1 var(--mono);color:var(--fg);letter-spacing:.08em;white-space:nowrap}
+.pip .rec i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3b30;margin-right:6px;vertical-align:1px;box-shadow:0 0 6px #ff3b30}
+.pip .telem{position:absolute;left:10px;right:10px;bottom:8px;font:500 10.5px/1.2 var(--mono);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ceil{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font:500 11px/1 var(--mono);color:var(--accent);letter-spacing:.06em;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.shotitem.done .tag{color:var(--ok,#7ad48a)}
+.shotitem .tag{white-space:nowrap}
+/* shot picker: one dropdown instead of a 16-row list */
+.shotpick{gap:8px}
+.dd{display:flex;flex-direction:column}
+.ddbtn{all:unset;scroll-margin-top:64px;cursor:pointer;display:grid;grid-template-columns:24px minmax(0,1fr) auto 12px;align-items:center;gap:8px;box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--raise);font-size:14px;font-weight:600}
+.ddbtn:hover{border-color:#4a4b52}
+.ddbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ddbtn[aria-expanded=true]{border-color:var(--accent);border-radius:6px 6px 0 0}
+.ddbtn .n{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--accent)}
+.ddbtn .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddbtn .k{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.ddbtn .k.ok{color:var(--ok,#7ad48a)}
+.ddbtn .chev{width:7px;height:7px;justify-self:center;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.ddbtn[aria-expanded=true] .chev{transform:translateY(2px) rotate(-135deg)}
+.ddlist{border:1px solid var(--accent);border-top:0;border-radius:0 0 6px 6px;background:var(--panel);padding:4px 6px 6px;max-height:min(560px,70vh);overflow-y:auto;overscroll-behavior:contain}
+.ddlist .label{padding:10px 8px 4px;margin:0}
+.ddlist .label:first-child{padding-top:6px}
+@media (prefers-reduced-motion:reduce){.ddbtn .chev{transition:none}}
+.pcard h3{margin:12px 0 4px;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.pcard .settings{font-family:var(--mono);font-size:12px;color:var(--accent);line-height:1.5}
+.pcard ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:5px;color:#d6d4cd}
+.pcard .watch{margin-top:12px;padding:9px 11px;border-left:3px solid var(--accent);background:rgba(255,180,76,.07);color:#e6e2d8;font-size:13px}
+.pcard .watch b{color:var(--accent)}
+.shotbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.shotbar .tick[aria-pressed=true]{background:#2f6b45;color:#fff}
+.shotbar .tick[disabled]{opacity:.55;cursor:not-allowed}
+.preflight ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:#d6d4cd;font-size:13px}
+.dfail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted);z-index:4}
+@media (max-width:840px){
+  .pip .rec{top:-20px}
+}
+</style>
+<div class="app" id="droneView" hidden>
+  <div class="stage">
+    <div class="view" id="dview">
+      <canvas id="dgl" class="glc" aria-label="3D model of the DJI Mini 5 Pro. Drag to rotate, scroll or pinch to zoom, tap a part to learn about it."></canvas>
+      <div class="labels" id="dlabels"></div>
+      <div class="cap" id="dcap" hidden></div>
+      <div class="legend" id="dlegend" hidden><span style="color:#6fb7ff"><i style="background:#6fb7ff"></i><span style="color:var(--muted)">Vision</span></span><span style="color:#6dffa0"><i style="background:#6dffa0"></i><span style="color:var(--muted)">LiDAR</span></span><span style="color:#d79bff"><i style="background:#d79bff"></i><span style="color:var(--muted)">Infrared</span></span><span style="color:var(--accent)"><i style="background:var(--accent)"></i><span style="color:var(--muted)">Radio</span></span></div>
+      <div class="pill hint" id="dhint" hidden><span>Sensors show when assembled</span><button id="dAssemble" type="button">Assemble</button></div>
+      <div class="pill tourpill" id="dTourPill"><span>New to drones?</span><button id="dTour2" type="button">Follow a flight</button></div>
+      <div class="tip" id="dtip" hidden></div>
+      <div class="pip" id="dpip" hidden><span class="rec"><i></i>DRONE CAMERA</span><span class="telem" id="dTelem"></span></div>
+      <div class="ceil" id="dCeil" hidden>400 ft ceiling (122 m)</div>
+      <div class="dfail" id="dFail" hidden>This view needs WebGL, which this browser has turned off. The shot ideas still work: switch to Shot ideas in the panel.</div>
+    </div>
+    <section class="pcard" id="dcard" aria-live="polite" hidden>
+      <button class="close" id="dcardClose" type="button" aria-label="Close and show everything">×</button>
+      <div class="kicker" id="dcardKicker"></div>
+      <h2 id="dcardTitle"></h2>
+      <p class="what" id="dcardWhat"></p>
+      <p class="how" id="dcardHow"></p>
+      <p class="spec" id="dcardSpec"></p>
+      <div class="try" id="dcardTry" hidden></div>
+      <div class="pnav"><span class="count" id="dcardCount"></span><button class="plain" id="dcardPrev" type="button">← Back</button><button class="primary sm" id="dcardNext" type="button">Next part →</button></div>
+    </section>
+    <section class="pcard" id="dshot" aria-live="polite" hidden>
+      <div class="kicker" id="dshotKicker"></div>
+      <h2 id="dshotTitle"></h2>
+      <p class="what" id="dshotWhy"></p>
+      <h3>Where around Atlanta</h3><p id="dshotWhere"></p>
+      <h3>When</h3><p id="dshotWhen"></p>
+      <h3>Settings</h3><p class="settings" id="dshotSet"></p>
+      <h3>How to fly it</h3><ol id="dshotSteps"></ol>
+      <p class="watch"><b>Watch out: </b><span id="dshotWatch"></span></p>
+      <div class="shotbar"><button class="plain tick" id="dshotTick" type="button" aria-pressed="false">Mark as flown</button><button class="plain" id="dshotPlay" type="button">Pause</button><button class="tog" id="dshotBig" type="button" aria-pressed="false">Big camera view</button></div>
+      <div class="pnav"><span class="count" id="dshotCount"></span><button class="plain" id="dshotPrev" type="button">← Back</button><button class="primary sm" id="dshotNext" type="button">Next shot →</button></div>
+    </section>
+  </div>
+
+  <aside class="panel">
+    <header>
+      <div class="eyebrow">DJI Mini 5 Pro</div>
+      <h1 id="dTitle">Inside your drone</h1>
+      <p class="lede" id="dLede">Drag to spin, scroll or pinch to zoom, right-drag to pan. Tap any part or number.</p>
+      <div class="chips"><span>249.9 g</span><span>1-inch 50 MP</span><span>f/1.8 · 24 mm</span><span>O4+ 20 km</span><span>LiDAR</span></div>
+    </header>
+    <div class="seg two modeseg" id="dMode" role="group" aria-label="Show"><button type="button" data-m="parts" aria-pressed="true">Parts</button><button type="button" data-m="shots" aria-pressed="false">Shot ideas</button></div>
+
+    <div id="dParts">
+      <section class="block">
+        <div class="row"><label for="dExplode">Explode</label><output id="dExplodeOut"></output></div>
+        <input type="range" id="dExplode" min="0" max="1" step="0.01" value="0">
+        <div class="toggles">
+          <button class="tog" id="dXray" type="button" aria-pressed="true" title="See-through covers">X-ray</button>
+          <button class="tog" id="dLabelsBtn" type="button" aria-pressed="true">Numbers</button>
+          <button class="tog" id="dMotors" type="button" aria-pressed="true">Motors on</button>
+          <button class="tog" id="dSpin" type="button" aria-pressed="true">Turntable</button>
+          <button class="tog" id="dSensors" type="button" aria-pressed="false">Sensors</button>
+          <button class="tog" id="dRadio" type="button" aria-pressed="false">Radio link</button>
+        </div>
+        <div class="duo"><button class="primary" id="dPhoto" type="button">Take a photo (slow motion)</button><button class="ghost" id="dTour" type="button">Guided tour</button></div>
+      </section>
+
+      <section class="block">
+        <div class="label">Gimbal and arms</div>
+        <div class="row"><label for="dTilt">Camera tilt</label><output id="dTiltOut"></output></div>
+        <input type="range" id="dTilt" min="-90" max="55" step="1" value="0">
+        <div class="sub">−90° looks straight down; +55° is as far up as it goes.</div>
+        <div class="drow"><button class="tog" id="dVert" type="button" aria-pressed="false">Vertical (turn camera 90°)</button><button class="plain" id="dFold" type="button">Fold the arms</button></div>
+      </section>
+
+      <section class="card">
+        <div class="kicker">How a flight works</div><h2>From your thumbs to the props</h2><ol>
+        <li>Your controller sends stick moves over the O4+ radio link. The front legs are the drone's antennas.</li>
+        <li>The core board blends satellites, the IMU, the vision cameras and the LiDAR into one answer: where it is, and where it's going.</li>
+        <li>The ESC board speeds each motor up or down hundreds of times a second. Faster on one side tips it, and that's how it moves.</li>
+        <li>The gimbal cancels the tilting, so the camera stays level while the drone leans into the wind.</li>
+        <li>The 1-inch sensor records the picture, and a live 1080p preview comes back down the same radio link to your screen.</li></ol>
+      </section>
+
+      <section class="parts">
+        <div class="label">All parts, in the order of a flight</div>
+        <div id="dPartList"></div>
+      </section>
+    </div>
+
+    <div id="dShots" hidden>
+      <section class="block shotpick">
+        <div class="row"><div class="label" id="dShotLabel">Sixteen shots, flown for you</div><span class="sub" id="dShotCount"></span></div>
+        <div class="dd" id="dShotDD">
+          <button class="ddbtn" id="dShotBtn" type="button" aria-expanded="false" aria-controls="dShotList" aria-labelledby="dShotLabel dShotBtnT"><span class="n" id="dShotBtnN"></span><span class="t" id="dShotBtnT">Pick a shot</span><span class="k" id="dShotBtnK"></span><span class="chev" aria-hidden="true"></span></button>
+          <div class="ddlist" id="dShotList" hidden></div>
+        </div>
+        <p class="foot">Pick one to watch the drone fly it. The inset is what the camera sees. The orange sheet is the 400 ft limit.</p>
+      </section>
+      <section class="card preflight">
+        <div class="kicker">Every flight, before takeoff</div><h2>Fly it legally in Atlanta</h2>
+        <ol id="dPreflight"></ol>
+      </section>
+    </div>
+
+    <p class="foot" id="dFoot">Specs are DJI's published figures for the Mini 5 Pro. Inside, the layout follows published teardowns but shapes and positions are simplified to show what each part does, not traced from DJI's drawings. Rules change: check the FAA and the park's own rules before you fly.</p>
+  </aside>
+</div>

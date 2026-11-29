@@ -1,0 +1,630 @@
+<title>Atlanta Photo Path</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a field guide. Header and status strip, a level selector drawn as six numbered frames, then the chosen level's lessons beside its assignments; kit, spots and the critique log follow. */
+:root{
+  --paper:#f3f4f6; --card:#ffffff; --ink:#14161a; --muted:#5a6270; --line:#dcdfe5;
+  --blue:#2b47a0; --blue-soft:#e4e9f7; --gold:#9a600c; --gold-soft:#f5ead7; --ok:#2c7a4b; --ok-soft:#e2f1e7; --warn:#a4561a; --rose:#a3324f; --rose-soft:#f6e3e8; --teal:#11706b; --teal-soft:#dcf0ee;
+  --dawn1:#1d2b5e; --dawn2:#5b4b8a; --dawn3:#d98a3d; --dawn4:#f2c46b;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --paper:#0e1013; --card:#15181d; --ink:#eceef2; --muted:#9aa2ae; --line:#272b33;
+  --blue:#93a8ff; --blue-soft:#1a2139; --gold:#efb45c; --gold-soft:#2a2113; --ok:#72cf98; --ok-soft:#14261b; --warn:#f0a36a; --rose:#f28da6; --rose-soft:#2c1820; --teal:#6fd3c9; --teal-soft:#10272a; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0e1013; --card:#15181d; --ink:#eceef2; --muted:#9aa2ae; --line:#272b33;
+  --blue:#93a8ff; --blue-soft:#1a2139; --gold:#efb45c; --gold-soft:#2a2113; --ok:#72cf98; --ok-soft:#14261b; --warn:#f0a36a; --rose:#f28da6; --rose-soft:#2c1820; --teal:#6fd3c9; --teal-soft:#10272a; color-scheme:dark }
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,58px);line-height:1;font-weight:800;font-stretch:118%;letter-spacing:-.015em}
+h2{font-size:26px;line-height:1.15;font-weight:750;font-stretch:110%}
+h3{font-size:17px;line-height:1.25;font-weight:700;font-stretch:104%}
+p{margin:0}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+/* header */
+.head{display:flex;flex-direction:column;gap:12px}
+.dayline{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--dawn1),var(--dawn2) 35%,var(--dawn3) 72%,var(--dawn4))}
+.lede{max-width:64ch;font-size:16.5px;color:var(--muted)}
+/* status strip */
+.status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.stat{padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{font-family:var(--display);font-size:20px;font-weight:700;font-stretch:108%;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--muted)}
+.meter{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--dawn1),var(--dawn3))}
+.note{font-size:13px;color:var(--muted)}
+/* this week */
+.week{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:start}
+.week .side{display:flex;flex-direction:column;gap:6px}
+/* level strip */
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.frame{all:unset;cursor:pointer;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;padding:12px 12px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:0}
+.frame:hover{border-color:var(--muted)}
+.frame .no{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.frame .t{font-family:var(--display);font-weight:700;font-size:15px;line-height:1.2;font-stretch:104%}
+.frame .st{font-size:12px;color:var(--muted)}
+.frame[aria-current="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.frame.done .st{color:var(--ok)}
+.frame.now .st{color:var(--gold)}
+.frame:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* level body */
+.level{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.goal{font-size:16px}
+.film{font-size:14px;padding:12px 14px;border-left:3px solid var(--dawn2);background:var(--card);border-radius:0 8px 8px 0}
+.film b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;display:block;margin-bottom:2px}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
+details[open] summary::after{content:"–"}
+details p{margin-top:8px;color:var(--ink);opacity:.9}
+summary .hasfig{margin-left:auto;align-self:center;width:13px;height:9px;border:1.5px solid var(--gold);border-radius:2px;box-sizing:border-box}
+/* lesson illustrations */
+.fig{margin:12px 0 6px;display:flex;flex-direction:column;gap:8px}
+.fig canvas{display:block;width:100%;height:auto;border-radius:8px;background:#101216}
+.fig canvas.hist{border-radius:6px;margin-top:-2px}
+.figctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.segs{display:flex;flex-wrap:wrap;gap:4px}
+.segs button,.tgl{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;padding:5px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.segs button:hover,.tgl:hover{border-color:var(--muted)}
+.segs button[aria-pressed="true"],.tgl[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.segs button:focus-visible,.tgl:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.figctl label{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.figctl input[type=range]{flex:1;min-width:120px;accent-color:var(--blue)}
+.figctl output{font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--ink)}
+.fig figcaption{font-size:13.5px;color:var(--muted)}
+.check{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.check li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;font-size:14px}
+.check li::before{content:"";width:12px;height:12px;margin-top:5px;border:1.5px solid var(--muted);border-radius:3px}
+/* assignments */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:15px 16px 14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.card.thisweek{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.card.isdone{opacity:.78}
+.tagrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.tag.city{background:var(--blue-soft);color:var(--blue)}
+.tag.nature{background:var(--gold-soft);color:var(--gold)}
+.tag.both{background:var(--line);color:var(--ink)}
+.tag.people{background:var(--rose-soft);color:var(--rose)}
+.tag.pattern{background:var(--teal-soft);color:var(--teal)}
+.tag.wk{background:var(--gold);color:var(--card)}
+.place{font-size:13.5px;color:var(--muted)}
+.exif{font-family:var(--mono);font-size:12px;padding:7px 9px;background:var(--paper);border-radius:6px;overflow-wrap:anywhere}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.task{font-size:14.5px}
+.bring{font-size:13.5px}
+.bring b{font-weight:600}
+.cardfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:4px}
+.shot{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:6px 11px;border:1px solid var(--line);border-radius:6px}
+.shot:hover{border-color:var(--muted)}
+.shot[aria-pressed="true"]{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.shot[disabled]{opacity:.5;cursor:default}
+.shot:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* assignment picker: a dropdown, then the one card it picked */
+.pickhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.apdd{display:flex;flex-direction:column}
+.apbtn{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto 12px;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:15px;font-weight:650}
+.apbtn:hover{border-color:var(--muted)}
+.apbtn[aria-expanded="true"]{border-color:var(--ink);border-radius:8px 8px 0 0}
+.apbtn .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apbtn .chev{width:7px;height:7px;justify-self:center;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.apbtn[aria-expanded="true"] .chev{transform:translateY(2px) rotate(-135deg)}
+.apok{font-size:12.5px;font-weight:600;color:var(--ok);white-space:nowrap}
+.aplist{display:flex;flex-direction:column;padding:4px;border:1px solid var(--ink);border-top:0;border-radius:0 0 8px 8px;background:var(--card)}
+.aplist[hidden]{display:none}
+.apitem{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;font-size:14.5px}
+.apitem .tag{justify-self:start}
+.apitem:hover{background:var(--paper)}
+.apitem[aria-current="true"]{background:var(--paper);font-weight:650}
+.apitem .rt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.apitem .rt.apok{font-family:var(--body);font-size:12.5px;letter-spacing:0;color:var(--ok)}
+.apitem.done .t{color:var(--muted)}
+.apbtn:focus-visible,.apitem:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cards.one{grid-template-columns:1fr}
+.apnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media (prefers-reduced-motion:reduce){ .apbtn .chev{transition:none} }
+/* sections */
+.section{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.list .nm{font-weight:600}
+.list .ds{grid-column:1/2;font-size:13.5px;color:var(--muted)}
+.list .rt{grid-row:1/3;grid-column:2;align-self:center;text-align:right;font-size:12.5px;font-family:var(--mono);color:var(--muted);white-space:nowrap}
+.kit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kit .card h3{font-size:15.5px}
+.kit .card p{font-size:13.5px}
+.buy{counter-reset:b;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.buy li{counter-increment:b;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;font-size:14px}
+.buy li::before{content:counter(b);font-family:var(--mono);font-size:12px;color:var(--gold);padding-top:2px}
+/* loop + log */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.steps .card{gap:6px}
+.steps .n{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.loopstate{font-size:13.5px;padding:10px 12px;border-radius:8px;background:var(--card);border:1px dashed var(--line)}
+.log{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.log li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px 15px;display:flex;flex-direction:column;gap:6px}
+.log .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.verdict{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:4px}
+.verdict.strong{background:var(--ok-soft);color:var(--ok)}
+.verdict.close{background:var(--gold-soft);color:var(--gold)}
+.verdict.retry{background:var(--line);color:var(--ink)}
+.empty{font-size:14px;color:var(--muted);padding:16px;border:1px dashed var(--line);border-radius:10px}
+.foot{font-size:12.5px;color:var(--muted);max-width:80ch}
+@media (max-width:980px){
+  .level{grid-template-columns:1fr}
+  .kit{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .status{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .cards,.grid2,.kit,.steps{grid-template-columns:1fr}
+  .week{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important} }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="dayline" aria-hidden="true"></div>
+    <div class="eyebrow">Canon Rebel T7 · Atlanta, Georgia · cities, nature, people and patterns</div>
+    <h1>Atlanta Photo Path</h1>
+    <p class="lede">Six levels from new to portfolio-ready, built around your camera, your three lenses and places you can reach from Atlanta. Each level pairs city and nature assignments, plus one for each of two more styles: people in places, and patterns. Shoot them, tick them off, and send your best frames for a critique.</p>
+  </header>
+
+  <section class="status" id="status" aria-label="Your progress"></section>
+
+  <section class="section" id="weekSec" aria-labelledby="weekH">
+    <div class="eyebrow" id="weekH">This week</div>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section class="section" aria-labelledby="levelsH">
+    <h2 id="levelsH" class="eyebrow" style="font-family:var(--mono);font-size:11.5px;font-weight:400;letter-spacing:.12em">The six levels</h2>
+    <nav class="strip" id="strip" aria-label="Levels"></nav>
+  </section>
+
+  <section class="level" id="level" aria-live="polite"></section>
+
+  <section class="section" aria-labelledby="loopH">
+    <h2 id="loopH">The weekly loop</h2>
+    <div class="steps">
+      <div class="card"><span class="n">1 · Thursday evening</span><h3>An assignment arrives</h3><p class="muted">The copilot bot sends you the next assignment from your level, so you can plan around the weekend's light.</p></div>
+      <div class="card"><span class="n">2 · The weekend</span><h3>You shoot it</h3><p class="muted">Scout by day if you can, then shoot at the time the assignment names. Shoot plenty; you'll send only a few.</p></div>
+      <div class="card"><span class="n">3 · Send 1 to 3 frames</span><h3>Caption them #shot</h3><p class="muted">Send JPEGs to the bot as a File, not a Photo, so they keep full quality. RAW files are too big for the bot.</p></div>
+      <div class="card"><span class="n">4 · Within a few hours</span><h3>You get a critique</h3><p class="muted">Rated Strong, Close or Try again against the level's checklist. Three Strong shots move you up a level.</p></div>
+    </div>
+    <p class="loopstate" id="loopState">The weekly loop isn't switched on yet. It starts when you tap Yes on the Telegram request. Until then, send shots any time and tell me in a session.</p>
+    <h3 style="margin-top:8px">Critique log</h3>
+    <ul class="log" id="log"></ul>
+  </section>
+
+  <section class="section" aria-labelledby="kitH">
+    <h2 id="kitH">Your kit for this</h2>
+    <div class="kit" id="kit"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Worth adding, in this order</h3>
+        <ol class="buy">
+          <li><span><b>A sturdy tripod.</b> Level 4 needs it, and blue hour and waterfalls are hard without one.</span></li>
+          <li><span><b>A 58 mm circular polarizer.</b> It cuts glare on water and glass and deepens skies. One fits all three of your lenses.</span></li>
+          <li><span><b>A 58 mm ND filter</b> (6 or 10 stops) for silky water and cloud streaks in daylight.</span></li>
+          <li><span><b>An ultra-wide lens later</b>, such as the EF-S 10–18 mm IS STM. It's the classic next lens for both cities and landscapes.</span></li>
+        </ol>
+        <p class="note">For a remote shutter, the free Canon Camera Connect app on your phone works over the T7's Wi-Fi, including Bulb for exposures over 30 seconds.</p>
+      </div>
+      <div class="card">
+        <h3>Set the camera up once</h3>
+        <ul class="check">
+          <li>Image quality: RAW + Large JPEG.</li>
+          <li>Playback: highlight alert on, so blown-out areas blink.</li>
+          <li>Live View: grid display on, for level horizons.</li>
+          <li>Auto Lighting Optimizer off while you learn. It brightens JPEGs and hides what the exposure really did.</li>
+          <li>Picture Style Neutral or Standard. You'll set the look when editing.</li>
+          <li>Custom Functions, Long exposure noise reduction: auto. It doubles waits over 1 second; turn it off when you're in a hurry.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="spotsH">
+    <h2 id="spotsH">Atlanta spots</h2>
+    <div class="grid2">
+      <div><div class="eyebrow" style="margin-bottom:8px">City</div><ul class="list" id="spotsCity"></ul></div>
+      <div><div class="eyebrow" style="margin-bottom:8px">Nature</div><ul class="list" id="spotsNature"></ul></div>
+    </div>
+    <div class="grid2">
+      <div><div class="eyebrow" style="margin-bottom:8px">People</div><ul class="list" id="spotsPeople"></ul></div>
+      <div><div class="eyebrow" style="margin-bottom:8px">Patterns</div><ul class="list" id="spotsPattern"></ul></div>
+    </div>
+    <p class="note">Drive times are rough, from downtown. Parks, preserves and cemeteries keep their own hours and some charge entry or parking, so check before a sunrise or night shoot. Stay on sidewalks and trails, especially on bridges over traffic. Personal photos of a friend need no permit in city parks, but hotels, museums and gardens set their own rules: go handheld there, and the Botanical Garden charges for posed portrait sessions.</p>
+  </section>
+
+  <p class="foot">Settings on each assignment are starting points, not rules: shoot, check the histogram, adjust. Assignments you tick and the critique log are saved with this page, and Claude can read them to choose your next weekly assignment.</p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+function h(t,a,...c){const e=document.createElement(t);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v);}for(const x of c.flat()){if(x==null||x===false)continue;e.append(x.nodeType?x:document.createTextNode(String(x)));}return e;}
+const maps=q=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);
+
+/* ---------- the path ---------- */
+const LEVELS=[
+{n:1,title:"Know your T7",short:"Camera fluency",
+ goal:"Run the camera in Av and M without thinking, and bring home files that are sharp and exposed on purpose.",
+ film:"Exposure works like setting a scene's key light. Decide what must keep detail, usually the sky, and let the rest fall where it falls.",
+ lessons:[
+  ["Aperture is depth","f/8 to f/11 is the sharpest range on all three of your lenses and keeps near and far in focus. Past f/16 everything softens slightly (diffraction). Open up to f/4–5.6 only when you want one detail to stand apart."],
+  ["ISO is the last resort","Use ISO 100 whenever the camera is steady. Handheld at night the T7 stays clean to about ISO 1600 and is usable at 3200."],
+  ["The histogram is your light meter","The back screen lies in bright sun and flatters at night; the histogram doesn't. Keep anything important off the right wall, and watch for the blinking highlight alert."],
+  ["Focus on purpose","Use One Shot AF with the centre point, the most reliable of the nine. Focus, keep the half-press, recompose. In the dark, switch to Live View, magnify 10×, and focus by hand."],
+  ["Your handheld limit","Roughly 1 ÷ (1.6 × focal length): 1/30 s at 18 mm, 1/90 s at 55 mm, 1/500 s at 300 mm. The 18–55's stabilizer buys about four stops on top; the other two lenses have none."],
+  ["People: the long end and the near eye", "For a portrait, step back and zoom the 28–105 to 85–105 mm: faces look natural and the background softens. Up close at 18 mm, noses swell. Focus on the nearer eye with the centre point, then recompose. In bright sun, move your friend into open shade, facing the open sky."],
+  ["Patterns: square to the surface", "For a repeat to read as a pattern, stand square to it, with the back of the camera parallel to the wall. Turn on the Live View grid and line it up with the bricks or windows. Tilt even a little and the lines start to converge."]],
+ check:["Sharp where it matters, checked at 100% on the screen","Nothing important blinking on the highlight alert","Level horizon","Exposure looks chosen, not accepted","Shot in RAW, and the file kept"],
+ a:[
+  {id:"1c1",kind:"city",title:"One frame, three exposures",place:"Peachtree Street, Midtown",q:"Peachtree Street Midtown Atlanta",when:"A bright afternoon",lens:"18–55",exif:"Av · f/8 · ISO 100 · EC −1 / 0 / +1",task:"Pick one street scene with bright sky and shaded sidewalk. Shoot it at exposure compensation −1, 0 and +1, and read each histogram before you move on.",bring:"The frame you think is exposed best, and why."},
+  {id:"1n1",kind:"nature",title:"Sharp from front to back",place:"Piedmont Park meadow and oaks",q:"Piedmont Park Atlanta",when:"Morning",lens:"18–55 at 18 mm",exif:"Av · f/4, f/8, f/16 · ISO 100",task:"Find a foreground subject 1–2 m away with trees behind it. Focus a third of the way into the scene and shoot at f/4, f/8 and f/16. Zoom in on the screen and compare what's sharp.",bring:"The frame where the foreground and the trees are both sharp."},
+  {id:"1c2",kind:"city",title:"Night, handheld",place:"Fox Theatre marquee, Peachtree Street",q:"Fox Theatre Atlanta",when:"After dark",lens:"18–55, stabilizer on",exif:"Av · f/4 · ISO up to 3200",task:"Shoot the marquee lights handheld. Step the shutter speed down (1/60, 1/30, 1/15, 1/8) and find where your frames stop being sharp. That's your handheld limit at this focal length.",bring:"Your slowest sharp frame, with its shutter speed."},
+  {id:"1n2",kind:"nature",title:"Expose for the bright part",place:"Morningside Nature Preserve, by the suspension bridge",q:"Morningside Nature Preserve Atlanta",when:"Early morning, sun low through the trees",lens:"18–55",exif:"M · f/8 · ISO 200 · shutter by histogram",task:"Shoot in full manual. Set the exposure so the sunlit leaves don't blink and let the shadows go dark. Then shoot the same spot with the sun behind you.",bring:"One backlit and one front-lit frame of the same spot."},
+  {id:"1p1",kind:"people",title:"A friend in open shade",place:"Piedmont Park, the Meadow's edge under the big oaks",q:"Piedmont Park Meadow Atlanta",when:"A sunny afternoon",lens:"28–105 at 85–105 mm",exif:"Av · f/5.6 · ISO 100–400 · centre AF point on the near eye",task:"Shoot your friend in direct sun, then a few steps into the shade of a tree, facing the open sky. Focus on the nearer eye, recompose, and check each face on the highlight alert. A personal shoot needs no permit in a city park.",bring:"One of each, and which one flatters the face."},
+  {id:"1g1",kind:"pattern",title:"Square to a repeat",place:"Ponce City Market's brick and windows, from Ponce de Leon Avenue",q:"Ponce City Market Atlanta",when:"Overcast, or any time the wall is in shade",lens:"28–105",exif:"Av · f/8 · ISO 100–200 · Live View grid on",task:"Fill the frame with the repeating windows. Stand square to the wall so every line runs parallel to the frame's edges, then shoot one frame tilted 15° on purpose.",bring:"The square frame, sharp in all four corners at 100%, and the tilted one."}]},
+{n:2,title:"Composition for places",short:"Framing",
+ goal:"Make frames with a clear subject, depth and clean edges, and choose the lens for the idea, not for convenience.",
+ film:"Staging in depth, blocking and clean frame edges carry straight over. The difference: nothing moves into place for you, so you move.",
+ lessons:[
+  ["Build layers","Foreground, middle and background give a flat photo depth. Get low and close to the foreground; it's the part most beginners leave out."],
+  ["Lines that lead","Roads, rails, the BeltLine, rivers and railings. Let a line enter near a corner and run toward the subject."],
+  ["Lens choice is composition","At 18 mm the foreground looms and distances stretch. At 200–300 mm distant things stack together (compression). Walk to change the view; zoom to change the relationship."],
+  ["Walk the edges","Before you press, trace the frame's border: a cut-off pole, a bright sign or a half car pulls the eye out of the picture."],
+  ["Keep buildings standing","Hold the camera level, back vertical, so towers don't lean. Step back or go wider and crop later, rather than tilting up."],
+  ["People: small figure, big place", "One person, small in the frame, tells the viewer how big everything is. Put them on a third against a clean background (sky, granite, water), facing into the frame, in one strong colour. About a twentieth of the frame's height is plenty."],
+  ["Patterns: repeat, then break it", "A pattern alone is wallpaper. A pattern with one thing breaking it (a lit window, a red door, a person in one arch) has a subject. Fill the frame edge to edge so the repeat seems to go on forever."]],
+ check:["A subject you can name in two words","Layers, or a deliberate single plane","Clean edges, nothing cut awkwardly","Verticals straight in city shots","Lens matches the idea: wide for space, long for stacking"],
+ a:[
+  {id:"2c1",kind:"city",title:"Lines into the skyline",place:"BeltLine Eastside Trail near Ponce City Market",q:"Atlanta BeltLine Eastside Trail Ponce City Market",when:"Late afternoon",lens:"18–55",exif:"Av · f/8 · ISO 100–400",task:"Use the trail, a railing or the old rail line to lead to Ponce City Market or the skyline. Shoot it at 18 mm from knee height and at 35 mm standing.",bring:"The stronger of the two, and why it's stronger."},
+  {id:"2n1",kind:"nature",title:"Three layers",place:"Arabia Mountain granite",q:"Arabia Mountain Lithonia GA",when:"Late afternoon to sunset",lens:"18–55",exif:"Av · f/11 · ISO 100",task:"Find a foreground (a rock pool, lichen, a lone pine), a middle (the granite slope) and a background (treeline, sky). Get low and close to the foreground.",bring:"One frame where all three layers read."},
+  {id:"2c2",kind:"city",title:"Stack the skyline",place:"Jackson Street Bridge",q:"Jackson Street Bridge Atlanta",when:"Sunset",lens:"75–300 at 150–250 mm",exif:"Av · f/8 · ISO 400 · 1/500 s or faster",task:"Zoom into one slice of downtown so the towers overlap and stack. Fill the frame with buildings, with no empty band of sky.",bring:"One tight telephoto composition."},
+  {id:"2n2",kind:"nature",title:"A frame inside the frame",place:"New Manchester Mill ruins, Sweetwater Creek State Park",q:"Sweetwater Creek State Park mill ruins",when:"Overcast or soft light",lens:"18–55",exif:"Av · f/8 · ISO 200",task:"Use a window or doorway in the mill ruins to frame the creek or the woods. Expose for the view outside.",bring:"One framed composition with clean edges."},
+  {id:"2p1",kind:"people",title:"Small figure, big place",place:"Arabia Mountain granite",q:"Arabia Mountain Lithonia GA",when:"Late afternoon to sunset",lens:"18–55 at 18–24 mm",exif:"Av · f/8 · ISO 100",task:"Put your friend on the bare granite, small: about a twentieth of the frame's height, on a third, against the sky, in one strong colour. Shoot them facing into the frame, then out of it. Never step in the pits or sandy patches: rare plants live there.",bring:"The frame that works, and the one where they face out."},
+  {id:"2g1",kind:"pattern",title:"Repeat, then break it",place:"The High Museum's white panel grid, Peachtree Street",q:"High Museum of Art Atlanta",when:"Any; side light shows the panel edges",lens:"28–105 or 75–300",exif:"Av · f/8 · ISO 100–400 · EC +2/3 for the white",task:"Fill the frame edge to edge with the white panels so the grid seems to go on. Then wait for one thing to break it: a person walking past, a shadow, a lit window. Handheld only, and stay off the lawn.",bring:"Two frames: the plain repeat and the broken one."}]},
+{n:3,title:"Light and time",short:"Light",
+ goal:"Choose when to shoot. Read golden hour, blue hour and weather, and plan for them before you leave the house.",
+ film:"In film you placed the lights. Here you pick the time, the direction and the weather, and then you wait for it.",
+ lessons:[
+  ["Golden hour","The hour after sunrise and before sunset. Low, warm side light and long shadows bring out texture, which is why granite and brick look best then."],
+  ["Blue hour","About 20–40 minutes after sunset, and before sunrise. The sky's brightness matches the city lights, the classic cityscape moment. It's short: be set up before it starts."],
+  ["Weather is your lighting crew","Overcast is a giant softbox for forests and waterfalls. Broken clouds after a storm bring drama. Fog sits on the Chattahoochee on cool, still mornings after clear nights."],
+  ["Plan the light","PhotoPills or The Photographer's Ephemeris show where the sun and moon rise and set over any spot. Check cloud cover the night before. Scout by day, shoot at the edges of the day."],
+  ["White balance","Shoot RAW and set it later. On location use Daylight, so blue hour stays blue instead of being neutralized by Auto."],
+  ["People: light on a face", "Midday sun overhead gives dark eye sockets and a squint: move into shade. Golden-hour side light gives the face shape. With the sun behind your friend, their hair glows and the face goes dark: add +1 to +1.7 exposure compensation, or bounce light back with a white card."],
+  ["Patterns: shadows and backlight", "Low sun stretches railings, fences and benches into stripes. Light shining through a leaf turns its veins into a pattern: put the leaf between you and the sun. Your 75–300 focuses down to 1.5 m, close enough to fill the frame with one leaf."]],
+ check:["Light with a direction you can describe","Shot at a chosen time, not whenever you got there","Sky and land both hold detail, or the loss is deliberate","Colour that fits the time of day","You can say why this light suits this subject"],
+ a:[
+  {id:"3c1",kind:"city",title:"Sunset into blue hour, one frame",place:"Jackson Street Bridge",q:"Jackson Street Bridge Atlanta",when:"Sunset to 40 minutes after",lens:"18–55 or 28–105",exif:"Av · f/8 · ISO 100–400 · 2 s timer, braced",task:"Set one composition and shoot it every 10 minutes from sunset into blue hour without moving the camera. Brace it on the railing with the 2-second timer if you have no tripod yet.",bring:"The frame where sky and city lights balance, plus an earlier one to compare."},
+  {id:"3n1",kind:"nature",title:"Sunrise on the granite",place:"Stone Mountain summit, by the walk-up trail",q:"Stone Mountain Walk-Up Trail",when:"Sunrise",lens:"18–55",exif:"Av · f/11 · ISO 100",task:"Start the climb in the dark with a headlamp. At sunrise, shoot low light raking across the granite surface.",bring:"A frame where the light shows the rock's texture."},
+  {id:"3c2",kind:"city",title:"Hard light, graphic shadows",place:"Downtown, Centennial Olympic Park to Mercedes-Benz Stadium",q:"Centennial Olympic Park Atlanta",when:"Midday sun",lens:"28–105",exif:"Av · f/8 · ISO 100 · EC −1/3",task:"Midday sun is poor for wide views and good for shapes. Hunt for strong shadows, reflections in glass and repeating patterns.",bring:"One graphic frame that works because of the hard light."},
+  {id:"3n2",kind:"nature",title:"Soft light on the river",place:"Chattahoochee River, Island Ford or Cochran Shoals",q:"Island Ford Chattahoochee River National Recreation Area",when:"A foggy or overcast morning",lens:"28–105",exif:"Av · f/8 · ISO 200",task:"Go on a still, cool morning after a clear night, when fog is likely, or on a grey day. Look for trees fading in layers or soft, even light on the water.",bring:"One quiet, low-contrast frame."},
+  {id:"3p1",kind:"people",title:"Golden-hour backlight",place:"Oakland Cemetery, the brick avenues",q:"Oakland Cemetery Atlanta",when:"The hour before sunset (the gates lock at dusk)",lens:"28–105 at 85–105 mm",exif:"Av · f/4–5.6 · ISO 200 · EC +1 to +1.7",task:"Put the low sun behind your friend's head so their hair glows, and expose for the face with exposure compensation. Oakland welcomes outdoor portraits: handheld only, no lights or tripod, and keep off the graves and monuments.",bring:"One frame with a rim of light and a face you can read."},
+  {id:"3g1",kind:"pattern",title:"Light through leaves",place:"Fernbank Forest, or the Atlanta Botanical Garden",q:"Fernbank Forest Atlanta",when:"Midday, in the shade of the trees (Fernbank's forest closes at 4:30 pm)",lens:"75–300 at 300 mm, from 1.5 m",exif:"Av · f/8 · ISO 400–800 · 1/500 s or faster",task:"Find a leaf with the sun behind it. From 1.5 m at 300 mm, fill the frame with its veins. Then hunt for a second pattern: fern fronds, bark, the petals of an orchid. Both places allow handheld photos with a ticket.",bring:"Your best two."}]},
+{n:4,title:"Tripod work",short:"Long exposure",
+ goal:"Use time as a tool: light trails, silky water and night scenes that are sharp where nothing moved.",
+ film:"Like shutter angle in film: the exposure time decides how motion looks. Here you can stretch it to seconds.",
+ lessons:[
+  ["The tripod routine","ISO 100, f/8–f/11. Stabilizer off on the 18–55 (it can add blur on a tripod). 2-second timer or the Camera Connect app. Focus in Live View at 10×, then flip the lens to MF so it doesn't refocus."],
+  ["Live View keeps the mirror up","Shooting from Live View avoids the shake of the mirror flipping up, the same mirror you watched in the teardown."],
+  ["Light trails","10–30 s at blue hour or night. Start at 15 s, f/11, ISO 100, and adjust from the histogram."],
+  ["Silky water","1/2 s to 2 s. In daylight you need an ND filter; at dusk you may not. A polarizer cuts glare on wet rock and takes about 1.5 stops off."],
+  ["Bracketing","When the sky is far brighter than the ground, the T7's auto bracketing (AEB) fires three frames up to ±2 stops apart. You'll merge them in Level 5."],
+  ["Past 30 seconds","Use Bulb with the Camera Connect app. Long exposure noise reduction doubles the wait; try a frame with it on and off."],
+  ["People: flash and the sky", "Two exposures in one frame: the shutter speed sets the sky and the city, and the flash sets your friend. Fix the background first with the flash off, then add the flash and change only its power. The T7 syncs with a flash up to 1/200 s, so stay at 1/200 or slower."],
+  ["Patterns: paint with motion", "Intentional camera movement: sweep the camera along straight trunks during a ½ s exposure and the forest turns to brushstrokes. Start moving before you press and keep going after the click. f/16, ISO 100, and an ND filter in bright light."]],
+ check:["Tack sharp where nothing moved","Motion blur only where you wanted it","No camera shake at 100%","City lights not blown into blobs","Low noise: ISO 100–200"],
+ a:[
+  {id:"4c1",kind:"city",title:"Rivers of light",place:"17th Street Bridge over the Downtown Connector",q:"17th Street Bridge Atlantic Station Atlanta",when:"Blue hour",lens:"18–55",exif:"M · f/11 · ISO 100 · 10–20 s",task:"Shoot the highway traffic as light trails with Midtown behind. Stay on the sidewalk and keep the tripod tight to the railing.",bring:"One frame with full trails and a sky that still has colour."},
+  {id:"4n1",kind:"nature",title:"Silky water",place:"Vickery Creek dam, Roswell Mill",q:"Roswell Mill Vickery Creek dam",when:"Overcast day or dusk",lens:"18–55",exif:"M · f/11 · ISO 100 · 0.5–2 s (ND or polarizer)",task:"Smooth the falling water while the rocks stay sharp. Shoot the same frame at three shutter speeds.",bring:"The speed you like best, and why."},
+  {id:"4c2",kind:"city",title:"The wheel",place:"SkyView Atlanta, Centennial Olympic Park",q:"SkyView Atlanta",when:"Night",lens:"18–55",exif:"M · f/11 · ISO 100 · 4–15 s",task:"Long-expose the turning Ferris wheel so it becomes rings of light while everything around it stays sharp.",bring:"One frame with the wheel blurred and the rest sharp."},
+  {id:"4n2",kind:"both",title:"Sunrise over the city, bracketed",place:"Kennesaw Mountain summit",q:"Kennesaw Mountain National Battlefield Park",when:"Sunrise",lens:"18–55, then 75–300 at 150–250 mm",exif:"AEB ±2 · f/8 · ISO 100",task:"The Atlanta skyline sits on the horizon from the summit. Bracket three frames for the bright sky and dark land, then take one telephoto of the skyline. Check road and gate hours first.",bring:"The bracket set, all three frames, and your best telephoto."},
+  {id:"4p1",kind:"people",title:"Your friend against the blue hour",place:"Piedmont Park, Lake Clara Meer with the Midtown skyline",q:"Lake Clara Meer Piedmont Park",when:"Blue hour (the park is open until 11 pm)",lens:"18–55 at 24–35 mm",exif:"M · f/5.6 · ISO 400 · 1/4 s · flash 1/16 off the camera",task:"On the tripod, set the skyline exposure with the flash off. Then put the Yongnuo on the trigger, held 45° to one side, and change only its power until your friend looks right. Ask them to hold still for the quarter second.",bring:"The flash-off frame and your best flash frame."},
+  {id:"4g1",kind:"pattern",title:"Pines into paint",place:"The pine woods at Sweetwater Creek State Park",q:"Sweetwater Creek State Park",when:"Golden hour, or a bright overcast day",lens:"18–55 or 28–105",exif:"Tv · 1/4–1/2 s · f/16 · ISO 100 · ND in bright light",task:"Aim at a stand of straight trunks. Start moving the camera upward, press the shutter mid-move, and keep moving after the click. Shoot twenty: small changes in speed change everything.",bring:"Your two best, and one that failed."}]},
+{n:5,title:"Editing",short:"Finishing",
+ goal:"Turn RAW files into finished images with a consistent look, and know when to stop.",
+ film:"Editing a photo is your colour grade and your cut. Pick the best take, then grade the set to match.",
+ lessons:[
+  ["Pick an editor","Canon's free Digital Photo Professional opens your RAW files. darktable is free and powerful. Lightroom is the paid industry standard. Start free; the skills carry over."],
+  ["Cull hard","First pass: reject. Second pass: pick. Keep about one frame in twenty."],
+  ["An order that works","Crop and straighten, then white balance, exposure, highlights and shadows, local adjustments, colour, and noise and sharpening last."],
+  ["Fix leaning buildings","Use the perspective or transform tool, then crop the edges it leaves."],
+  ["Merge a bracket","Merge to HDR, then tone it until it looks like what you saw: no halos, no grey skies, shadows still dark."],
+  ["Find your look","Save your best edit as a preset and apply it across a set, then fine-tune. Consistency is what makes work look professional."],
+  ["Export right","For screens: 2048 px on the long edge, sRGB. For print: full size, with the lab's colour profile."],
+  ["People: edit skin gently", "Set white balance from the skin, not the sky. Brighten the face a touch with a local brush. Keep the eyes the sharpest thing in the frame; never sharpen skin, and don't smooth it into plastic."],
+  ["Patterns: crop to the shape", "Half of abstract work happens in the crop. Remove the one edge that says where you were, and the shape becomes the subject. Try square and 4:5. Black and white strips the colour, so only shape and tone are left."]],
+ check:["Looks the way the place felt","No halos, crushed blacks or neon colour","Horizons straight, verticals fixed","Sits well beside your other images","Exported at the right size and colour for where it's going"],
+ a:[
+  {id:"5c1",kind:"city",title:"One set, one look",place:"Your Level 3 and 4 city files",q:"",when:"At your desk",lens:"Editor",exif:"5 images · one preset · fine-tune each",task:"Edit five city shots so they read as one series: the same approach to white balance, contrast and colour.",bring:"The five, as a set."},
+  {id:"5n1",kind:"nature",title:"A natural HDR",place:"Your Kennesaw Mountain bracket",q:"",when:"At your desk",lens:"Editor",exif:"3 frames · merge · tone",task:"Merge your bracket and tone it so it looks natural, not like HDR.",bring:"Before and after."},
+  {id:"5c2",kind:"city",title:"Atlanta in black and white",place:"Fairlie-Poplar historic district, downtown",q:"Fairlie-Poplar Historic District Atlanta",when:"Hard sun or overcast",lens:"28–105",exif:"Av · f/8 · ISO 100 · RAW",task:"Shoot architecture for black and white: texture, contrast and shape. Convert with control over each colour's brightness.",bring:"Three black-and-white frames."},
+  {id:"5n2",kind:"nature",title:"Dodge and burn",place:"Any nature frame of yours",q:"",when:"At your desk",lens:"Editor",exif:"Local brighten and darken only",task:"Using only local brightening and darkening, lead the eye to the subject and away from the edges.",bring:"Before and after."},
+  {id:"5p1",kind:"people",title:"A portrait, finished",place:"Your Level 3 or 4 portrait",q:"",when:"At your desk",lens:"Editor",exif:"White balance on skin · local brush on the face · no sharpening on skin",task:"Set white balance from the skin. Brighten the face slightly with a local brush, keep the eyes the sharpest thing, and leave the skin's texture alone.",bring:"Before and after."},
+  {id:"5g1",kind:"pattern",title:"Crop to the shape",place:"Your pattern frames",q:"",when:"At your desk",lens:"Editor",exif:"Square and 4:5 crops · one black-and-white",task:"Crop three frames until the place is gone and only the shape is left. Make one black and white, so colour can't carry it.",bring:"The three, with the uncropped originals."}]},
+{n:6,title:"Portfolio",short:"A body of work",
+ goal:"Build sets with a theme, edit them tight, print your best, and show only work you'd defend.",
+ film:"A portfolio is a short film: sequence, pacing and a reason for every shot to be there.",
+ lessons:[
+  ["A project, not a pile","Pick one theme and shoot it across months and seasons. Ten strong images on one subject beat a hundred unrelated ones."],
+  ["Sequence","Order a set so it flows: wide, then medium, then detail; light changing through the day."],
+  ["Critique like a judge","Rate your own images on impact, composition, light, technique and story before you send them."],
+  ["Print","A print shows what a screen hides. Order an 8×10 or 11×14 from a lab and look at it up close."],
+  ["Share","A simple portfolio site or a feed with only your best. Atlanta has photo walks, clubs and juried shows; local shows are a good first exhibition."],
+  ["Business, when you want it","Selling prints and licensing can be added later as a seventh level."],
+  ["People: ask, and keep it", "Ask before you photograph someone and show them the frame; most people say yes once they see it. If an image of a recognisable person might ever be used to sell something, you need their signed model release. Stock sites and advertisers ask for one."],
+  ["Patterns: one rule, one series", "Pick one rule (only circles, only shadows, only one colour) and keep to it for a season. The rule is what makes ten abstracts read as one body of work."]],
+ check:["Every image earns its place","A clear theme and sequence","One consistent edit across the set","Prints hold up close","You can explain the project in two sentences"],
+ a:[
+  {id:"6c1",kind:"city",title:"Project: Atlanta after dark",place:"Midtown, Downtown, Old Fourth Ward, Buckhead",q:"",when:"Several nights over a few weeks",lens:"All three",exif:"10 images · 4 neighbourhoods",task:"Build a 10-image set of the city at blue hour and night across four neighbourhoods.",bring:"The ten, in order."},
+  {id:"6n1",kind:"nature",title:"Project: granite and water",place:"Stone Mountain, Arabia Mountain, the Chattahoochee, Sweetwater Creek",q:"",when:"Across a season",lens:"All three",exif:"10 images · one season",task:"Build a 10-image set on Georgia's granite and rivers.",bring:"The ten, in order."},
+  {id:"6n2",kind:"nature",title:"The big trip",place:"Amicalola Falls, Tallulah Gorge, Cloudland Canyon or Brasstown Bald",q:"Tallulah Gorge State Park",when:"Sunrise or sunset, planned",lens:"All three, tripod",exif:"Planned with PhotoPills and the forecast",task:"Pick one, plan the light and weather with your apps, and shoot one sunrise or sunset there.",bring:"Your best three, and your plan."},
+  {id:"6x1",kind:"both",title:"Portfolio of twelve",place:"Everything you've shot",q:"",when:"At your desk",lens:"Editor",exif:"12 images · print 3",task:"Choose twelve images from everything, sequence them, and print your best three.",bring:"The twelve in order, and a photo of the prints."},
+  {id:"6p1",kind:"people",title:"Project: Atlantans in their places",place:"Your neighbourhood, with each person's OK",q:"",when:"Over a few months",lens:"All three, and the flash",exif:"10 images · 10 people · ask each one",task:"Ten portraits of ten people where they work or play: a barber in the chair, a skater at the park, a grandparent on a porch. Ask first, show them the frame, and offer them a copy.",bring:"The ten, in order."},
+  {id:"6g1",kind:"pattern",title:"Project: one rule, one season",place:"The city and the woods",q:"",when:"Across a season",lens:"All three",exif:"10 images · one rule",task:"Pick one rule (only circles, only shadows, or only one colour) and shoot it across the city and the woods for a season. Ten frames that all obey it.",bring:"The ten, in order, and your rule in one line."}]}
+];
+const ALL=LEVELS.flatMap(l=>l.a.map(a=>Object.assign({level:l.n},a)));
+const byId=Object.fromEntries(ALL.map(a=>[a.id,a]));
+
+const KIT=[
+ ["EF-S 18–55 IS II","Your wide lens: frames like 29 mm on the T7. Landscapes, streets and the skyline from close. Turn the stabilizer off on a tripod. The front turns while it focuses, so set a polarizer after focusing."],
+ ["EF 28–105 USM","The middle range for city details and pieces of the skyline. Fast, quiet focus, and the front doesn't turn, so polarizers stay put."],
+ ["EF 75–300 III","Compression: stacked towers, a distant skyline from Kennesaw or Stone Mountain, herons on the river. Sharpest below 200 mm; at 300 mm use f/8 and 1/500 s, or a tripod."],
+ ["Three spare LP-E10s","Long exposures and Live View drain batteries, and cold mornings worse. Carry two spares on sunrise and night shoots."],
+ ["Yongnuo flash + Godox trigger","Your people light. Level 4 puts it off the camera to light a friend against a blue-hour sky; the T7 syncs up to 1/200 s. It's manual only: start at 1/16 power and adjust. It also light-paints a foreground during a night exposure."],
+ ["58 mm on everything","All three lenses share one filter size, so one polarizer and one ND cover the whole kit."]];
+
+const SPOTS={city:[
+ ["Jackson Street Bridge","Downtown skyline over Freedom Parkway, with traffic trails below","Sunset, blue hour","Old Fourth Ward"],
+ ["17th Street Bridge","Downtown Connector light trails with Midtown behind","Blue hour","Atlantic Station"],
+ ["Piedmont Park","Midtown skyline over Lake Clara Meer, with reflections","Blue hour","Midtown"],
+ ["BeltLine Eastside Trail","Murals, Ponce City Market, people and lines","Late afternoon","Old Fourth Ward"],
+ ["Krog Street Tunnel","Graffiti, texture, passers-by","Overcast, any time","Cabbagetown"],
+ ["Centennial Olympic Park and SkyView","The wheel, fountains, downtown towers","Night","Downtown"],
+ ["Fox Theatre","Neon marquee and Moorish architecture","After dark","Midtown"],
+ ["Oakland Cemetery","Historic monuments with the skyline behind","Golden hour; check gate hours","Grant Park"],
+ ["Westside Park","Old quarry with the skyline beyond","Sunset","West Midtown"],
+ ["Fairlie-Poplar","Historic downtown buildings for black and white","Any","Downtown"]],
+ nature:[
+ ["Stone Mountain","Summit sunrise, granite, the lake","Sunrise","~25 min east"],
+ ["Arabia Mountain","Granite outcrops, rock pools, red spring flowers","Sunset; spring","~30 min east"],
+ ["Sweetwater Creek","Mill ruins and rapids","Overcast","~25 min west"],
+ ["Vickery Creek, Roswell","Dam waterfall and covered bridge","Overcast, dusk","~30 min north"],
+ ["Chattahoochee River","Fog, rock shoals, herons","Misty mornings","~25 min north"],
+ ["Kennesaw Mountain","Summit views back to the skyline","Sunrise","~30 min northwest"],
+ ["Morningside Nature Preserve","Creek and suspension bridge","Morning","In town"],
+ ["Cascade Springs","Small waterfall and old springhouse","Overcast","In town, southwest"],
+ ["Amicalola Falls","Georgia's tallest waterfall","Overcast, fall colour","~1.5 h north"],
+ ["Tallulah Gorge","Deep gorge, falls, suspension bridge","Morning","~2 h northeast"],
+ ["Cloudland Canyon","Canyon rim and waterfalls","Sunset, fall colour","~2 h northwest"],
+ ["Brasstown Bald","Georgia's highest point; sunrise above the clouds","Sunrise","~2.5 h north"]],
+ people:[
+ ["Piedmont Park","The Meadow, Lake Clara Meer and the Park Drive Bridge with the Midtown skyline","Golden and blue hour; open 6 am–11 pm","Midtown"],
+ ["Oakland Cemetery","Outdoor portraits welcome: handheld only, no lights or tripod","Golden hour; gates lock at dusk","Grant Park"],
+ ["Historic Fourth Ward Park","The pond and its stone edges, the Ponce City Market tower behind","Blue hour; lit at night","Old Fourth Ward"],
+ ["BeltLine Eastside Trail","Murals and trail life. Flash on the camera or in hand, not on a stand","Late afternoon","Old Fourth Ward"],
+ ["Arabia Mountain","A small figure on bare granite; never step in the pits","Sunset","~30 min east"],
+ ["Chattahoochee River, Palisades","A figure on the rocks in river mist. Portraits need no permit","Misty mornings; open until 30 min after sunset","~25 min north"]],
+ pattern:[
+ ["High Museum of Art","Richard Meier's white panel grid; handheld, off the lawn","Any","Midtown"],
+ ["Atlanta Central Library","Marcel Breuer's stepped concrete and slit windows","Any, from the sidewalk","Downtown"],
+ ["Peachtree Center MARTA station","Raw rock walls and a 190 ft escalator; handheld only","Any","Downtown"],
+ ["Marriott Marquis atrium","Look straight up the ribbed atrium; handheld from the lobby, and ask the desk","Any","Downtown"],
+ ["Atlanta Botanical Garden","Leaves, orchids and glasshouse geometry; handheld only","Daytime; check the season's hours","Midtown"],
+ ["Arabia Mountain pits","Red diamorpha in the granite pools; stay out of them","February to March for red","~30 min east"]]};
+
+/* ---------- saved state (filled from the page's database when available) ---------- */
+const progress={}; let critiques=[]; let current=null; let db=null, canWrite=true, loading=true; const pending=new Set();
+
+function strongCount(n){ return critiques.filter(c=>c.level===n&&c.verdict==="strong").length; }
+function currentLevel(){ if(current&&Number.isInteger(current.level)) return Math.min(6,Math.max(1,current.level)); let l=1; while(l<6&&strongCount(l)>=3) l++; return l; }
+function weekAssignment(){ if(current&&current.assignment&&byId[current.assignment]) return byId[current.assignment]; const lv=LEVELS[currentLevel()-1]; return byId[(lv.a.find(a=>!progress[a.id])||lv.a[0]).id]; }
+let view=null;
+
+/* ---------- render ---------- */
+function renderStatus(){
+  const lv=currentLevel(), L=LEVELS[lv-1], done=ALL.filter(a=>progress[a.id]).length, strong=strongCount(lv);
+  const el=$("#status"); el.replaceChildren(
+   h("div",{class:"stat"},h("b",null,"Level "+lv+" of 6"),h("span",null,L.title)),
+   h("div",{class:"stat"},h("b",null,done+" / "+ALL.length),h("span",null,"assignments shot"),h("div",{class:"meter","aria-hidden":"true"},h("i",{style:"width:"+(done/ALL.length*100).toFixed(1)+"%"}))),
+   h("div",{class:"stat"},h("b",null,strong+" / 3"),h("span",null,"strong shots at this level")),
+   h("div",{class:"stat"},h("b",null,critiques.length),h("span",null,critiques.length===1?"critique so far":"critiques so far")));
+  if(loading||!db) el.append(h("div",{class:"note",style:"grid-column:1/-1;padding:0 16px 10px"},!db?"Progress can't be saved in this view, so ticks won't stick here.":"Loading your saved progress…"));
+}
+const TAGTXT={city:"City",nature:"Nature",both:"City + nature",people:"People",pattern:"Patterns"};
+function card(a,opts){
+  const isWeek=opts&&opts.week, done=!!progress[a.id];
+  const tagTxt=TAGTXT[a.kind];
+  return h("article",{class:"card"+(isWeek?" thisweek":"")+(done&&!isWeek?" isdone":"")},
+    h("div",{class:"tagrow"},h("span",{class:"tag "+a.kind},tagTxt),isWeek?h("span",{class:"tag wk"},"This week"):null,h("span",{class:"eyebrow",style:"margin-left:auto"},"L"+a.level+" · "+a.id.toUpperCase())),
+    h("h3",null,a.title),
+    h("div",{class:"place"},a.q?h("a",{href:maps(a.q),target:"_blank",rel:"noopener"},a.place):a.place),
+    h("div",{class:"meta"},h("span",null,h("b",null,"When "),a.when),h("span",null,h("b",null,"Lens "),a.lens)),
+    h("div",{class:"exif"},a.exif),
+    h("p",{class:"task"},a.task),
+    h("p",{class:"bring"},h("b",null,"Bring back: "),a.bring),
+    h("div",{class:"cardfoot"},
+      h("span",{class:"note"},done?"Shot":"Not shot yet"),
+      h("button",{class:"shot",type:"button","aria-pressed":done?"true":"false",disabled:(!db||!canWrite||pending.has(a.id))?true:null,onclick:()=>toggle(a.id)},done?"Shot ✓":"Mark as shot")));
+}
+function renderWeek(){
+  const a=weekAssignment(), L=LEVELS[a.level-1];
+  $("#week").replaceChildren(
+    h("div",{class:"side"},
+      h("h2",null,current&&current.assignment?"Your assignment":"Start here"),
+      h("p",{class:"muted"},current&&current.assignment?"Sent "+(current.sentAt?new Date(current.sentAt).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}):"this week")+". Shoot it, then send your best frames with #shot.":"The first open assignment in Level "+L.n+". Once the weekly loop is on, this card shows whatever was sent to you on Thursday.")),
+    card(a,{week:true}));
+}
+function renderStrip(){
+  const lv=currentLevel();
+  $("#strip").replaceChildren(...LEVELS.map(L=>{
+    const n=L.n, done=n<lv, now=n===lv, shot=L.a.filter(a=>progress[a.id]).length;
+    return h("button",{class:"frame"+(done?" done":"")+(now?" now":""),type:"button","aria-current":view===n?"true":"false",onclick:()=>{location.hash="level-"+n;}},
+      h("span",{class:"no"},h("span",null,String(n).padStart(2,"0")),h("span",null,shot+"/"+L.a.length)),
+      h("span",{class:"t"},L.title),
+      h("span",{class:"st"},done?"Complete":now?"You are here":L.short));
+  }));
+}
+/* lesson illustrations (figures.js), drawn the first time a lesson is opened */
+const FIGMAP={"Aperture is depth":"dof","ISO is the last resort":"iso","The histogram is your light meter":"histo","Focus on purpose":"af","Your handheld limit":"shake",
+ "Build layers":"layers","Lines that lead":"lines","Lens choice is composition":"compress","Walk the edges":"edges","Keep buildings standing":"verticals",
+ "Golden hour":"golden","Blue hour":"bluehour","Weather is your lighting crew":"weather","Plan the light":"sunplan","White balance":"wb",
+ "Light trails":"trails","Silky water":"silky","Bracketing":"bracket",
+ "An order that works":"editorder","Fix leaning buildings":"fixlean","Merge a bracket":"hdr","Find your look":"look","Sequence":"sequence","Print":"print",
+ "People: the long end and the near eye":"portrait","Patterns: square to the surface":"squareup","People: small figure, big place":"scale","Patterns: repeat, then break it":"repeat",
+ "People: light on a face":"facelight","People: flash and the sky":"flashamb","Patterns: paint with motion":"icm"};
+function lesson(ls,open){
+  const fig=FIGMAP[ls[0]], d=h("details",open?{open:true}:null,h("summary",null,ls[0]),h("p",null,ls[1]));
+  if(ls[0]==="Live View keeps the mirror up") d.append(h("p",null,h("a",{href:"#teardown"},"See the mirror flip in the 3D teardown →")));
+  if(fig&&window.PathFigs&&window.PathFigs.has(fig)){
+    let built=false; const mount=h("div",{class:"figmount"});d.append(mount);
+    const go=()=>{ if(d.open&&!built){ built=true; window.PathFigs.build(fig,mount); } };
+    d.addEventListener("toggle",go); if(open) requestAnimationFrame(go);
+    d.querySelector("summary").append(h("span",{class:"hasfig",title:"Has an illustration","aria-label":"has an illustration"}));
+  }
+  return d;
+}
+let shownLevel=0;
+function renderLevel(){
+  const L=LEVELS[view-1];
+  // lessons are built once per level, so open lessons and their illustrations survive saves; only the picker and card refresh
+  if(shownLevel===view&&$("#levelCards")){ renderPicks(L); return; }
+  shownLevel=view;
+  $("#level").replaceChildren(
+    h("div",{class:"col"},
+      h("div",{class:"eyebrow"},"Level "+L.n+" · "+L.short),
+      h("h2",null,L.title),
+      h("p",{class:"goal"},L.goal),
+      h("p",{class:"film"},h("b",null,"From your film classes"),L.film),
+      h("div",null,...L.lessons.map((ls,i)=>lesson(ls,i===0))),
+      h("h3",{style:"margin-top:6px"},"A strong shot at this level"),
+      h("ul",{class:"check"},...L.check.map(c=>h("li",null,c))),
+      h("p",{class:"note"},"Three critiques rated Strong at this level move you up to the next one.")),
+    h("div",{class:"col"},
+      h("div",{class:"pickhead"},h("div",{class:"eyebrow",id:"apLabel"},"Field assignments"),h("span",{class:"note",id:"apCount"})),
+      h("div",{class:"apdd",id:"apDD"},
+        h("button",{class:"apbtn",id:"apBtn",type:"button","aria-expanded":"false","aria-controls":"apList","aria-labelledby":"apLabel apBtnT",onclick:()=>openPicks($("#apList").hidden,false),onkeydown:e=>{ if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); openPicks(true,true); } }},
+          h("span",{class:"tag",id:"apBtnTag"}),h("span",{class:"t",id:"apBtnT"}),h("span",{class:"apok",id:"apBtnOk"}),h("span",{class:"chev","aria-hidden":"true"})),
+        h("div",{class:"aplist",id:"apList",hidden:true,onkeydown:pickKeys})),
+      h("div",{class:"cards one",id:"levelCards"}),
+      h("div",{class:"apnav"},
+        h("button",{class:"shot",type:"button",onclick:()=>stepPick(-1)},"← Back"),
+        h("span",{class:"note",id:"apPos"}),
+        h("button",{class:"shot",type:"button",onclick:()=>stepPick(1)},"Next →"))));
+  renderPicks(L);
+}
+/* field assignments: one dropdown, one card at a time */
+const pick={};   // level → the assignment on show (kept for this visit)
+function pickedA(L){
+  const wk=weekAssignment();
+  return L.a.find(a=>a.id===pick[L.n])||(wk.level===L.n&&L.a.find(a=>a.id===wk.id))||L.a.find(a=>!progress[a.id])||L.a[0];
+}
+function renderPicks(L){
+  const a=pickedA(L), i=L.a.indexOf(a), done=!!progress[a.id];
+  if(!loading) pick[L.n]=a.id;   // hold it, so ticking "Mark as shot" doesn't jump to the next card
+  $("#apCount").textContent=L.a.filter(x=>progress[x.id]).length+" of "+L.a.length+" shot";
+  const tg=$("#apBtnTag"); tg.className="tag "+a.kind; tg.textContent=TAGTXT[a.kind];
+  $("#apBtnT").textContent=a.title; $("#apBtnOk").textContent=done?"Shot ✓":"";
+  $("#apList").replaceChildren(...L.a.map(x=>h("button",{class:"apitem"+(progress[x.id]?" done":""),type:"button","aria-current":x.id===a.id?"true":"false",onclick:()=>choosePick(L,x.id,true)},
+    h("span",{class:"tag "+x.kind},TAGTXT[x.kind]),h("span",{class:"t"},x.title),h("span",{class:"rt"+(progress[x.id]?" apok":"")},progress[x.id]?"Shot ✓":x.id.toUpperCase()))));
+  $("#levelCards").replaceChildren(card(Object.assign({level:L.n},a),{week:false}));
+  $("#apPos").textContent=(i+1)+" of "+L.a.length;
+}
+function openPicks(on,focusItem){
+  const l=$("#apList"), b=$("#apBtn"); if(!l) return;
+  l.hidden=!on; b.setAttribute("aria-expanded",on?"true":"false"); if(!on) return;
+  if(l.getBoundingClientRect().bottom>innerHeight) l.scrollIntoView({block:"nearest"});
+  if(focusItem){ const c=l.querySelector('[aria-current="true"]'); if(c) c.focus(); }
+}
+function choosePick(L,id,fromList){ pick[L.n]=id; openPicks(false); renderPicks(L); if(fromList) $("#apBtn").focus({preventScroll:true}); }
+function stepPick(d){ const L=LEVELS[view-1], i=L.a.indexOf(pickedA(L)); choosePick(L,L.a[(i+d+L.a.length)%L.a.length].id,false); }
+function pickKeys(e){
+  const items=[...$("#apList").querySelectorAll(".apitem")], i=items.indexOf(document.activeElement);
+  if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); const j=Math.min(items.length-1,Math.max(0,i+(e.key==="ArrowDown"?1:-1))); if(items[j]) items[j].focus(); }
+  else if(e.key==="Home"||e.key==="End"){ e.preventDefault(); (e.key==="Home"?items[0]:items[items.length-1]).focus(); }
+  else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); openPicks(false); $("#apBtn").focus(); }
+  else if(e.key==="Tab") openPicks(false);
+}
+document.addEventListener("pointerdown",e=>{ const l=$("#apList"), dd=$("#apDD"); if(l&&!l.hidden&&!dd.contains(e.target)) openPicks(false); });
+function renderLog(){
+  const el=$("#log");
+  if(!critiques.length){ el.replaceChildren(h("li",{class:"empty",style:"display:block"},"Your critiques will appear here. Each review is rated Strong, Close or Try again against the level's checklist, with notes on what to keep and what to change.")); return; }
+  const label={strong:"Strong",close:"Close",retry:"Try again"};
+  el.replaceChildren(...critiques.map(c=>{
+    const a=byId[c.assignment]; const v=["strong","close","retry"].includes(c.verdict)?c.verdict:"retry";
+    return h("li",null,
+      h("div",{class:"top"},h("h3",null,a?a.title:(c.title||"Critique")),h("span",{class:"verdict "+v},label[v])),
+      h("div",{class:"note"},[c.date?new Date(c.date).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):null,c.level?"Level "+c.level:null,c.frame?String(c.frame):null].filter(Boolean).join(" · ")),
+      c.notes?h("p",null,String(c.notes)):null,
+      c.next?h("p",{class:"note"},h("b",null,"Next time: "),String(c.next)):null);
+  }));
+}
+function renderLoopState(){
+  if(current&&current.loopOn){ $("#loopState").textContent="The weekly loop is on. Assignments arrive on Thursday evenings."; }
+}
+function renderAll(){
+  const m=location.hash.match(/^#level-([1-6])$/); view=m?+m[1]:currentLevel();
+  renderStatus(); renderWeek(); renderStrip(); renderLevel(); renderLog(); renderLoopState();
+  window.dispatchEvent(new CustomEvent("fg-progress"));   // the drone tab's "Mark as flown" ticks share this progress
+}
+function renderStatic(){
+  $("#kit").replaceChildren(...KIT.map(k=>h("div",{class:"card"},h("h3",null,k[0]),h("p",{class:"muted"},k[1]))));
+  const spot=(s,city)=>h("li",null,h("a",{class:"nm",href:maps(s[0]+(city?" Atlanta":" Georgia")),target:"_blank",rel:"noopener"},s[0]),h("span",{class:"ds"},s[1]+" · "+s[2]),h("span",{class:"rt"},s[3]));
+  $("#spotsCity").replaceChildren(...SPOTS.city.map(s=>spot(s,true)));
+  $("#spotsNature").replaceChildren(...SPOTS.nature.map(s=>spot(s,false)));
+  $("#spotsPeople").replaceChildren(...SPOTS.people.map(s=>spot(s,!/Arabia|Chattahoochee/.test(s[0]))));
+  $("#spotsPattern").replaceChildren(...SPOTS.pattern.map(s=>spot(s,!/Arabia/.test(s[0]))));
+}
+window.addEventListener("hashchange",()=>{ renderAll(); const el=$("#level"); if(/^#level-[1-6]$/.test(location.hash)&&el&&el.scrollIntoView) el.scrollIntoView({block:"start"}); });
+
+/* ---------- ticks ---------- */
+async function toggle(id){
+  if(!db||pending.has(id)) return;
+  const was=!!progress[id]; pending.add(id);
+  if(was) delete progress[id]; else progress[id]={done:true};
+  renderAll();
+  try{ const ref=db.doc("progress/"+id); if(was) await ref.delete(); else await ref.set({done:true,at:new Date().toISOString()}); }
+  catch(e){ if(was) progress[id]={done:true}; else delete progress[id]; if(e&&e.code==="invalid_argument") canWrite=false; }
+  pending.delete(id); renderAll();
+}
+
+// shared with the drone tab: its shot ids (dr-…) live in the same progress collection
+window.FieldGuide={progress,toggle,canTick:id=>!!db&&canWrite&&!loading&&!pending.has(id)};
+
+/* ---------- database ---------- */
+async function connect(){
+  try{ db=window.claude&&window.claude.use?await window.claude.use("db"):null; }catch(e){ db=null; }
+  if(!db){ loading=false; renderAll(); return; }
+  try{ const user=await window.claude.use("user"); if(user&&user.can){ const c=await user.can("data.write"); if(c===false) canWrite=false; } }catch(e){}
+  let firstLoad={progress:false,critiques:false,current:false};
+  const settle=k=>{ firstLoad[k]=true; if(firstLoad.progress&&firstLoad.critiques&&firstLoad.current){ loading=false; clearTimeout(timer); } };
+  const timer=setTimeout(()=>{ loading=false; renderAll(); },10000);
+  db.collection("progress").onSnapshot(s=>{ for(const k in progress) delete progress[k]; s.docs.forEach(d=>{ const v=d.data(); if(v&&v.done) progress[d.id]=v; }); if(!s.metadata.fromCache) settle("progress"); renderAll(); },()=>{ settle("progress"); renderAll(); });
+  db.collection("critiques").orderBy("date","desc").limit(200).onSnapshot(s=>{ critiques=s.docs.map(d=>Object.assign({id:d.id},d.data())); if(!s.metadata.fromCache) settle("critiques"); renderAll(); },()=>{ settle("critiques"); renderAll(); });
+  db.doc("state/current").onSnapshot(s=>{ current=s.exists?s.data():null; if(!s.metadata.fromCache) settle("current"); renderAll(); },()=>{ settle("current"); renderAll(); });
+}
+
+renderStatic(); renderAll(); connect();
+})();
+</script>
