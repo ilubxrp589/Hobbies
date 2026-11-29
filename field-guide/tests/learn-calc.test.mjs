@@ -39,6 +39,20 @@ test('lenses', () => {
   near(C.LENSES[2].maxF(10), 4, 1e-9);
 });
 
+test('lens aperture steps follow the sourced spec bands', () => {
+  const a = C.LENSES[0].maxF, t = C.LENSES[2].maxF;
+  [[23, 3.5], [24, 4], [28, 4], [29, 4.5], [38, 4.5], [39, 5], [46, 5], [47, 5.6]].forEach(([mm, f]) => near(a(mm), f, 1e-9, mm + ' mm'));
+  [[134, 4], [135, 4.5], [139, 4.5], [140, 5], [239, 5], [240, 5.6]].forEach(([mm, f]) => near(t(mm), f, 1e-9, mm + ' mm'));
+  near(C.LENSES[1].maxF(28), 3.5, 1e-9);   // the 28-105 keeps its two sourced end points
+});
+
+test('practical stabilizer figure and minimum focus', () => {
+  assert.deepEqual(C.LENSES.map(l => l.isStopsPractical), [1.33, 0, 0]);
+  assert.equal(C.safeShutter(C.handheldLimitS(55, C.LENSES[0].isStopsPractical)).label, '1/40');
+  assert.equal(C.safeShutter(C.handheldLimitS(55, C.LENSES[0].isStops)).label, '1/6');
+  assert.deepEqual(C.LENSES.map(l => l.minFocusM), [0.25, 0.5, 1.5]);
+});
+
 test('dof', () => {
   const a = C.dof({ focalMm: 18, fNumber: 8, subjectM: 2.15 });
   near(a.hyperfocalM, 2.15, 0.01);

@@ -25,11 +25,27 @@
     };
   }
 
+  // Published maximum-aperture steps: each [up to this focal length in mm, f-number].
+  function stepMaxF(steps) {
+    return function (focalMm) {
+      for (var i = 0; i < steps.length; i++) if (focalMm <= steps[i][0]) return steps[i][1];
+      return steps[steps.length - 1][1];
+    };
+  }
+
   var LENSES = [
     // isStops 4: Canon's stated image-stabiliser figure for the EF-S 18-55 IS II.
-    { id: '1855', name: 'EF-S 18–55 IS II', minMm: 18, maxMm: 55, isStops: 4, maxF: interpMaxF([[18, 3.5], [55, 5.6]]) },
-    { id: '28105', name: 'EF 28–105 USM', minMm: 28, maxMm: 105, isStops: 0, maxF: interpMaxF([[28, 3.5], [105, 4.5]]) },
-    { id: '75300', name: 'EF 75–300 III', minMm: 75, maxMm: 300, isStops: 0, maxF: interpMaxF([[75, 4], [300, 5.6]]) }
+    // isStopsPractical 1.33: Lenstip measured about 1.3 EV for the same lens, so plans use that
+    // (http://www.lenstip.com/304.3-Lens_review-Canon_EF-S_18-55_mm_f_3.5-5.6_IS_II_Build_quality_and_image_stabilization.html).
+    // Aperture steps: The Digital Picture spec tables (lens 763 and 776). The 28-105 keeps its two
+    // sourced end points only; its in-between steps are not confirmed for the original version.
+    // minFocusM: Canon specifications (18-55, 75-300) and the Canon Camera Museum (28-105).
+    { id: '1855', name: 'EF-S 18–55 IS II', minMm: 18, maxMm: 55, isStops: 4, isStopsPractical: 1.33, minFocusM: 0.25,
+      maxF: stepMaxF([[23, 3.5], [28, 4], [38, 4.5], [46, 5], [55, 5.6]]) },
+    { id: '28105', name: 'EF 28–105 USM', minMm: 28, maxMm: 105, isStops: 0, isStopsPractical: 0, minFocusM: 0.5,
+      maxF: interpMaxF([[28, 3.5], [105, 4.5]]) },
+    { id: '75300', name: 'EF 75–300 III', minMm: 75, maxMm: 300, isStops: 0, isStopsPractical: 0, minFocusM: 1.5,
+      maxF: stepMaxF([[134, 4], [139, 4.5], [239, 5], [300, 5.6]]) }
   ];
 
   function log2(x) { return Math.log(x) / Math.LN2; }
