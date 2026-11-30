@@ -427,7 +427,7 @@ chapters:[
   {id:"tl-assemble",h:"Photos to movie, free",
    take:"darktable develops the photos, ffmpeg turns them into a movie, and its deflicker filter smooths what's left.",
    body:[
-    "<b>darktable</b> is a free RAW developer. It develops your RAW photos and exports numbered JPEGs. It doesn't make video.",
+    "<b>darktable</b> is a free RAW developer. It doesn't make video. Edit one frame until it looks right. In the lighttable, copy that frame's history stack, select every frame and paste. Then export the numbered JPEGs for ffmpeg.",
     "<b>ffmpeg</b> turns a numbered sequence into a movie. Set the frame rate before the input: <b>ffmpeg -framerate 24 -i img_%04d.jpg -c:v libx264 -pix_fmt yuv420p timelapse.mp4</b>. The pix_fmt part keeps the movie playable on fussy players. Put in your own file names.",
     "Camera file numbers don't start at 0 or 1, so tell ffmpeg where yours begin: add <b>-start_number 1234</b> before <b>-i</b>, with the number of your first file. Or use a glob: <b>-pattern_type glob -i 'img_*.jpg'</b> (not on the Windows builds). Add <b>-vf scale=1920:1080</b> to shrink 24 MP frames to 1080p.",
     "Flicker left over? ffmpeg's <b>deflicker</b> filter averages brightness across neighbouring frames of the finished clip: <b>-vf deflicker=mode=pm:size=10</b>.",
