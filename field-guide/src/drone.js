@@ -877,7 +877,7 @@ function placeClouds(dt){
 
 /* ---------- shots UI ---------- */
 const SHOTS=(D.shots||[]).filter(s=>MOVES[s.move]);
-const KIND_NAME={city:'City',nature:'Nature',people:'People in places',pattern:'Patterns from above',timelapse:'Hyperlapse'};
+const KIND_NAME={city:'City',nature:'Nature',people:'People in places',pattern:'Patterns from above',timelapse:'Timelapse'};
 const KIND_SHORT={city:'City',nature:'Nature',people:'People',pattern:'Patterns',timelapse:'Timelapse'};
 const shotCard=$('#dshot'), pipEl=$('#dpip');
 let progress={}, canTick=()=>false;
@@ -927,9 +927,7 @@ document.addEventListener('pointerdown',e=>{ if(!ddList.hidden&&!ddWrap.contains
 function li(t){ const e=document.createElement('li'); e.textContent=t; return e; }
 function renderShotCard(){
   const s=st.shot; shotCard.hidden=!s||st.mode!=='shots'; if(!s) return;
-  const i=SHOTS.indexOf(s), k=$('#dshotKicker'); k.replaceChildren(); const b=document.createElement('b'); b.textContent=String(i+1).padStart(2,'0');
-  // the timelapse group's own modes start "Hyperlapse" or "Waypoint", so its kicker names the group "Timelapse"
-  k.append(b,' · '+((s.kind==='timelapse'?KIND_SHORT:KIND_NAME)[s.kind]||'')+' · '+s.mode);
+  const i=SHOTS.indexOf(s), k=$('#dshotKicker'); k.replaceChildren(); const b=document.createElement('b'); b.textContent=String(i+1).padStart(2,'0'); k.append(b,' · '+(KIND_NAME[s.kind]||'')+' · '+s.mode);
   $('#dshotTitle').textContent=s.title; $('#dshotWhy').textContent=s.why;
   $('#dshotWhere').textContent=s.where; $('#dshotWhen').textContent=s.when;
   $('#dshotSet').textContent=s.settings;
