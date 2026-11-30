@@ -457,6 +457,8 @@ function tlState(P,s){const sub=TLS[s.sub],iv=TLG[s.iv],fps=TLFPS[s.fps],sh=s.sh
   const pl=C.tlPlan({interval:iv,minutes:s.min,fps,shutter:sh.s,raw:true}),jpg=C.tlPlan({interval:iv,minutes:s.min,fps,shutter:sh.s,raw:false}).gb,nb=Math.max(1,Math.ceil(pl.charges-1e-9));
   const warn=[];if(pl.tooSlow)warn.push(["Shutter as long as the gap: the camera can't keep up",K.red]);
   if(sub.id==="clouds"&&sh.s>1/250*1.001){const nd=thirds(C.tlNdStops(1/250,sh.s));warn.push([`Daylight at ${sec(sh)} needs ${/^(8|11|18)/.test(nd)?"an":"a"} ${nd}-stop ND filter`,K.orange]);}
+  // the run starts 20 minutes before sunset, still too bright for a long shutter (B&H: "The only real solution to this is an ND filter"); no stop count: no sourced sunset metering
+  if(sub.id==="sunset"&&s.sh!==0)warn.push([`Before sunset, a ${sec(sh)} shutter needs an ND filter`,K.orange]);
   if(pl.overBatteries)warn.push([`Needs ${nb} batteries, you have ${TLC.batteries}`,K.red]);
   if(!pl.utilityOk)warn.push([`Under ${TLC.utilityMinInterval} s needs gphoto2 or a wired intervalometer`,K.gold]);
   const clipV=pl.clipS<10?pl.clipS.toFixed(1)+" s":pl.clipS<120?Math.round(pl.clipS)+" s":dec1(pl.clipS/60)+" min",gb=x=>(x<100?x.toFixed(1):String(Math.round(x)))+" GB";
@@ -527,7 +529,7 @@ const tlsim={anim:true,
   const r=pl.realPerClipS,real=r<120?r+" seconds":dec1(r/60)+" minutes",step=TLCL[5].v*i.iv;
   const see=id==="clouds"?(step<14?"the clouds glide":step<45?"the clouds move in small jumps":"the clouds jump from frame to frame"):
    id==="traffic"?["the car lights are frozen dots that jump about","each car light draws a trail half the way to where the next frame finds it","each trail runs on into the next frame's, so the lights flow without gaps"][s.sh]:
-   `the sky turns ${dec1(15*pl.frames*i.iv/3600)}° about the pole, and at 100% each star `+(i.sh.s<=i.npf?"stays a point":"draws a short trail");
+   `the stars wheel slowly round the pole as the Earth turns, and at 100% each star `+(i.sh.s<=i.npf?"stays a point":"draws a short trail");
   return `${head}, and each second of it covers ${real} of ${{clouds:"sky",traffic:"traffic",stars:"night sky"}[id]}; ${see}${auto}.`;},
  draw(g,s){let P=TLMOUNT.get(g.canvas);if(!P){P={};TLMOUNT.set(g.canvas,P);}const fig=g.canvas.parentNode;
   if(P.sub!==undefined&&P.sub!==s.sub){s.iv=TLG.indexOf(TLS[s.sub].def);s.t=0;const r=fig&&fig.querySelector(".figctl input[type=range]");   // a new subject starts at its usual gap
