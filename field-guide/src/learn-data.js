@@ -367,18 +367,18 @@ chapters:[
     "Try the figure below. Pick a subject, move the gap, and watch what each second of the clip covers and how many photos it takes."]},
 
   {id:"tl-interval",h:"How long a gap for what",
-   take:"Fast things want a short gap: 1 to 3 s for clouds and traffic. Slow things want a long one: 10 to 30 s for shadows and the sun's path.",
+   take:"Fast things want a short gap: 1 to 3 s for clouds, 2 to 3 s for traffic. Slow things want a long one: 10 to 30 s for shadows and the sun's path.",
    body:[
     "These gaps come from ExpertPhotography's guide, checked against B&H and Neil van Niekerk. Fast clouds: about 2 to 3 s. Slow clouds: at least 3 s. Traffic by day: 2 to 3 s. A big, fast crowd: 1 to 2 s; a slower one: 3 to 10 s.",
     "<b>Sunrise or sunset:</b> 3 to 5 s, shooting from about 20 minutes before the sun rises or sets to 20 minutes after. <b>Night traffic:</b> a shutter of about 5 s and a gap of 6 to 7 s. <b>Stars and the Milky Way:</b> a gap of at least 20 s, with the shutter under 10 s so the stars stay points.",
     "<b>Shadows crossing the ground:</b> 10 to 15 s. <b>The sun crossing the sky over half a day or more:</b> 20 to 30 s. Slower still: a growing plant, 1 to 2 photos an hour for 1 to 2 months; a building site, 10 to 20 photos a day.",
-    "Your T7 has no built-in timer, and the laptop route starts at 5 s (see the T7 section). Gaps under 5 s, such as 1 to 3 s for clouds or traffic, need gphoto2 or a wired intervalometer."]},
+    "Your T7 has no built-in timer, and the laptop route starts at 5 s (see the T7 section). Gaps under 5 s, such as the 2 to 3 s for fast clouds or daytime traffic, need gphoto2 or a wired intervalometer."]},
 
   {id:"tl-shutter",h:"Shutter: about half the gap",
    take:"For smooth motion, keep the shutter open about half the gap. In daylight that needs an ND filter; at night it comes free.",
    body:[
     "B&H's rule: the ideal shutter is about half the gap. A photo every 60 s gets a 30 s shutter. A sharp, frozen frame in every picture makes motion jump, and blur between frames makes it flow. B&H calls this a good starting point, not a hard rule.",
-    "<b>In daylight</b> the light is too strong for a long shutter. B&H says the only real fix is an <b>ND filter</b>, grey glass over the lens that cuts the light. You don't own one, so your daylight shutters will be short. Slow, drifting clouds are the easy case. Fast, sharp things such as cars show the jumpiness most.",
+    "<b>In daylight</b> the light is too strong for a long shutter. B&H says the only real fix is an <b>ND filter</b>, grey glass over the lens that cuts the light. You don't own one, so your daylight shutters will be short.",
     "<b>At night</b> a long shutter comes for free, because you need one anyway. Keep the gap longer than the shutter. The T7's longest set shutter is 30 s, and with long exposure noise reduction on, a shot can tie the camera up for as long again.",
     "The figure in the first section has a shutter switch: 1/250 s, half the gap, or the whole gap. Watch the traffic lights go from jumping dots to flowing trails."],
    try:{text:"On a tripod at a road at dusk, press the shutter yourself every 10 s with a 5 s shutter for 20 frames, then 20 more with a 1/60 s shutter. Flick through both sets. Which flows?",link:"#level-4"}},
@@ -391,7 +391,7 @@ chapters:[
     "<b>One trick photographers use:</b> twist the lens just far enough that its contacts lose the camera. It stays mounted, and its iris stays where it was. The cost is that you can't change the aperture while it is twisted, and it hasn't been tested on your lenses. The author of LRTimelapse says he no longer cares about this flicker, because deflicker software in post fixes it.",
     "<b>Camera settings that get in the way:</b> turn long exposure noise reduction off, because it can double each shot's time. Set auto power off to Disable so the camera doesn't sleep mid-run. Not looking through the viewfinder? Fit the eyepiece cover, or stray light can darken the shots.",
     "Last, <b>lights can flicker too</b>. Some indoor lights, fluorescent and LED, flicker on their own, and a slow shutter may help."],
-   try:{text:"On a tripod, with a window view or a sky that is changing, press the shutter every 10 s for 20 frames in Av with Auto ISO, then 20 in M with ISO and white balance fixed. Flick through both. Which flickers?",link:"#level-3"}},
+   try:{text:"On a tripod or braced on something solid, with a window view or a sky that is changing, press the shutter every 10 s for 20 frames in Av with Auto ISO, then 20 in M with ISO and white balance fixed. Flick through both. Which flickers?",link:"#level-3"}},
 
   {id:"tl-t7",h:"The T7 has no interval timer",
    take:"Three ways to get a timelapse out of it: speed up a movie today, run it from a laptop, or add a wired intervalometer.",
