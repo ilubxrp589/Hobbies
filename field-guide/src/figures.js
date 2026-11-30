@@ -385,7 +385,7 @@ const FIGS={
 };
 
 /* ---------- mounting ---------- */
-/* An animated spec (anim:true) gets a Play button as its first control (aria-pressed = playing) and st.t, the seconds
+/* An animated spec (anim:true) gets a Play/Pause button as its first control (aria-pressed = playing) and st.t, the seconds
    played, advanced by the real time between frames (at most 0.1 s a step). Its draw runs once per animation frame,
    only while playing, on screen and in a visible tab; fig.dataset.frames counts those draws. The caption follows
    the controls, not the frames. It starts paused when the reader prefers reduced motion. */
@@ -397,7 +397,8 @@ function animate(F,fig,g,st,hg,play,id){
     try{F.draw(g,st,hg);}catch(e){console.warn("figure "+(id||"?")+" failed to draw:",e);}
     fig.dataset.frames=String(+fig.dataset.frames+1);raf=requestAnimationFrame(tick);};
   const kick=()=>{if(want()){if(!raf){last=0;raf=requestAnimationFrame(tick);}}else if(raf){cancelAnimationFrame(raf);raf=0;}};
-  const show=()=>play.setAttribute("aria-pressed",playing?"true":"false");
+  const show=()=>{play.setAttribute("aria-pressed",playing?"true":"false");
+    play.innerHTML=playing?'<span aria-hidden="true">❚❚ </span>Pause':'<span aria-hidden="true">▶ </span>Play';};   // the label says what a press does
   play.onclick=()=>{playing=!playing;show();kick();};show();
   // once the figure has been on the page and is taken off it (a new chapter), let go of the observer and the listener
   let io=null,was=false;const gone=()=>{if(!(was&&!fig.isConnected))return false;if(io)io.disconnect();document.removeEventListener("visibilitychange",vis);return true;};

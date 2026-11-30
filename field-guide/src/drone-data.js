@@ -101,7 +101,7 @@ shots:[
  {id:'dr-fogrise',kind:'nature',world:'nature',move:'fogrise',tod:'fog',dur:12,title:'Rise above the fog',tag:'sunrise',mode:'Manual · video',
   why:'On cold, still mornings the valleys fill with fog and the ridges stick out like islands. Climbing up through the top of it is a reveal the weather builds for you.',
   where:'Brasstown Bald, Georgia’s highest point, on national forest land. Launch from the paved summit area. The Brasstown Wilderness starts about 400 m away, and you can’t take off or land in it. Rabun Bald works too (a hike), with no Wilderness nearby.',
-  when:'Sunrise after a clear, calm, cold night, often in autumn. Check the forecast for valley fog and low wind.',
+  when:'Sunrise after a clear, calm, cold night, often in autumn. Check the forecast for valley fog and low wind. Launch only after morning civil twilight begins, with the drone in sight: before that it’s legally night, and the Mini 5 Pro has no anti-collision light. Brasstown Bald’s visitor site is open 10 AM to 5 PM, so ask the Blue Ridge Ranger District about sunrise access first.',
   settings:'4K 60 fps · shutter 1/125 · exposure +0.3 to +0.7 (fog fools the meter dark) · HLG or D-Log M for the bright sky',
   steps:['Take off from the summit, above the fog.','Drop down to just skim the top of the fog layer, not into it.','Start recording, then climb slowly while tilting the gimbal down a few degrees.','Keep climbing until the ridges line up across the frame, around 100 m.','Hold, then turn slowly toward the sunrise.'],
   watch:'Inside the fog you can’t see the drone, and the rules say you must. Stay at the top edge of it. Wipe the lens; cold mornings fog the glass.'},

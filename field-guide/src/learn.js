@@ -78,14 +78,17 @@
   }
   function route(hs){
     var m=/^#learn(?:-([a-z]+)(?:-(.+))?)?$/.exec(hs||'')||[];
-    var ids=chapters.map(function(c){return c.id;}).concat(['reading']);
-    var ch=ids.indexOf(m[1])>=0?m[1]:(chapters[0]||{}).id;
     if(!chapters.length) return;
+    var ids=chapters.map(function(c){return c.id;}).concat(['reading']);
+    // a section id finds the chapter that owns it, so chapter 7's tl- sections open under "timelapse"
+    var sid=m[2]?m[1]+'-'+m[2]:null;
+    var owner=sid?chapters.filter(function(c){return c.sections.some(function(s){return s.id===sid;});})[0]:null;
+    var ch=owner?owner.id:(ids.indexOf(m[1])>=0?m[1]:chapters[0].id);
     var changed=open!==null&&open!==ch;
     if(open!==ch) renderChapter(ch);
-    if(changed&&!m[2]) pick.scrollIntoView({block:'start'});
-    if(m[2]){
-      var t=document.getElementById('learn-'+ch+'-'+m[2]);
+    if(changed&&!sid) pick.scrollIntoView({block:'start'});
+    if(sid){
+      var t=document.getElementById('learn-'+sid);
       if(t) setTimeout(function(){ t.scrollIntoView({block:'start'}); requestAnimationFrame(function(){ t.scrollIntoView({block:'start'}); }); },0);   // again after layout settles
     }
   }

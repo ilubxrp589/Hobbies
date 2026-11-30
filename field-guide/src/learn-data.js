@@ -372,7 +372,7 @@ chapters:[
     "These gaps come from ExpertPhotography's guide, checked against B&H and Neil van Niekerk. Fast clouds: about 2 to 3 s. Slow clouds: at least 3 s. Traffic by day: 2 to 3 s. A big, fast crowd: 1 to 2 s; a slower one: 3 to 10 s.",
     "<b>Sunrise or sunset:</b> 3 to 5 s, shooting from about 20 minutes before the sun rises or sets to 20 minutes after. <b>Night traffic:</b> a shutter of about 5 s and a gap of 6 to 7 s. <b>Stars and the Milky Way:</b> a gap of at least 20 s, with the shutter under 10 s so the stars stay points.",
     "<b>Shadows crossing the ground:</b> 10 to 15 s. <b>The sun crossing the sky over half a day or more:</b> 20 to 30 s. Slower still: a growing plant, 1 to 2 photos an hour for 1 to 2 months; a building site, 10 to 20 photos a day.",
-    "Your T7 has no built-in timer, and the laptop route starts at 5 s (see the T7 section). Gaps under 5 s, such as the 2 to 3 s for fast clouds or daytime traffic, need gphoto2 or a wired intervalometer."]},
+    "Your T7 has no built-in timer, and the laptop route starts at 5 s. For stills, gaps under 5 s, such as the 2 to 3 s for fast clouds or daytime traffic, need gphoto2 or a wired intervalometer. A sped-up movie needs neither: a 30 fps movie sped up 30× is a 1 s gap. The T7 section has all three routes."]},
 
   {id:"tl-shutter",h:"Shutter: about half the gap",
    take:"For smooth motion, keep the shutter open about half the gap. In daylight that needs an ND filter; at night it comes free.",
@@ -381,7 +381,7 @@ chapters:[
     "<b>In daylight</b> the light is too strong for a long shutter. B&H says the only real fix is an <b>ND filter</b>, grey glass over the lens that cuts the light. You don't own one, so your daylight shutters will be short.",
     "<b>At night</b> a long shutter comes for free, because you need one anyway. Keep the gap longer than the shutter. The T7's longest set shutter is 30 s, and with long exposure noise reduction on, a shot can tie the camera up for as long again.",
     "The figure in the first section has a shutter switch: 1/250 s, half the gap, or the whole gap. Watch the traffic lights go from jumping dots to flowing trails."],
-   try:{text:"On a tripod at a road at dusk, press the shutter yourself every 10 s with a 5 s shutter for 20 frames, then 20 more with a 1/60 s shutter. Flick through both sets. Which flows?",link:"#level-4"}},
+   try:{text:"On a tripod at a road at dusk, press the shutter yourself every 10 s with a 5 s shutter for 20 frames, then 20 more with a 1/60 s shutter. That lets in about 8 stops less light, so for the second set open the aperture and raise the ISO until the meter is back where it was, or the frames come out black. Flick through both sets. Which flows?",link:"#level-4"}},
 
   {id:"tl-flicker",h:"Keep every frame the same",
    take:"Flicker is brightness changing from frame to frame. Auto modes are the main cause, so set M and touch nothing.",
@@ -398,12 +398,12 @@ chapters:[
    body:[
     "Canon's manual has no interval timer or timelapse feature. That leaves three ways.",
     "<b>1. A movie, sped up.</b> You can do this today with nothing extra. Shoot a 1080p movie in manual exposure at 30p or 24p, then speed it up in a video editor. The speed is the gap × the frame rate, so a 30 fps movie at 30× is a 1 s gap, and a 24 fps one at 120× is 5 s. One clip stops at 4 GB, about 11 minutes, or at 29 min 59 s. The shutter can't be slower than 1/30 s, so motion looks choppier than a stills timelapse.",
-    "<b>2. A laptop on USB.</b> Canon's EOS Utility 3 supports the T7 and has Remote Interval Timer Shooting, from a 5 s gap up to 99 min 59 s. The photos save to the laptop, which has to stay connected and awake, and a short gap may not keep up with the files. For gaps under 5 s, the command-line tool gphoto2 lists the EOS 2000D, the T7's other name: <b>gphoto2 --interval 5 --frames 360 --capture-image-and-download</b>. Canon's Camera Connect phone app has no interval feature.",
+    "<b>2. A laptop on USB.</b> Canon's EOS Utility 3 supports the T7 and has Remote Interval Timer Shooting, from a 5 s gap up to 99 min 59 s. The photos save to the laptop, which has to stay connected and awake, and a short gap may not keep up with the files. For gaps under 5 s, the command-line tool gphoto2 lists the EOS 2000D, the T7's other name. The number after --interval is the gap, so this takes 360 photos 3 s apart: <b>gphoto2 --interval 3 --frames 360 --capture-image-and-download</b>. It hasn't been tested here on a T7. Canon's Camera Connect phone app has no interval feature.",
     "<b>3. A wired intervalometer</b> is a small timer that plugs into the camera's remote terminal, the socket Canon's RS-60E3 remote switch uses. You don't own one; it is an option if you do this often.",
     "<b>Space and power:</b> a RAW photo is 30.3 MB and a JPEG Large/Fine 7.5 MB, so 240 frames come to about 7.3 GB of RAW or 1.8 GB of JPEG. A battery gives 600 shots through the viewfinder but 260 in Live View, so keep Live View off for long runs. At 24 fps, 600 shots make only a 25-second clip. You have 4 batteries, about 2,400 shots on paper."],
    t7:[
-    "Movie: Mode Dial to the movie mode, then Menu, k1 tab, Movie exposure: Manual. Main Dial for shutter, Av button plus Main Dial for aperture, ISO button for ISO (100 to 6400).",
-    "Keep the camera awake: Menu, 5 tab, Auto power off: Disable. The screen still goes off after 30 minutes of nothing.",
+    "Movie: Mode Dial to the movie mode, then Movie menu 1, [Movie exposure]: Manual. Main Dial for shutter, Av button plus Main Dial for aperture, ISO button for ISO (100 to 6400).",
+    "Keep the camera awake: Set-up menu 1, [Auto power off]: Disable. The screen still goes off after 30 minutes of nothing.",
     "Long exposure noise reduction: Custom Functions, C.Fn-4: set 0 (Off), or it can double each shot's time.",
     "Eyepiece cover: it hangs on the camera strap. Slide it into the eyepiece groove after you pull off the eyecup. Not needed in Live View or movie shooting."],
    try:{text:"Today, with nothing extra: set the T7 to movie mode, 1080p 30p, manual exposure, and film a cloudy sky for 5 minutes. Speed the clip up 30× in an editor. What gap does that equal?",link:"#level-1"}},
@@ -429,8 +429,8 @@ chapters:[
    body:[
     "<b>darktable</b> is a free RAW developer. It doesn't make video. Edit one frame until it looks right. In the lighttable, copy that frame's history stack, select every frame and paste. Then export the numbered JPEGs for ffmpeg.",
     "<b>ffmpeg</b> turns a numbered sequence into a movie. Set the frame rate before the input: <b>ffmpeg -framerate 24 -i img_%04d.jpg -c:v libx264 -pix_fmt yuv420p timelapse.mp4</b>. The pix_fmt part keeps the movie playable on fussy players. Put in your own file names.",
-    "Camera file numbers don't start at 0 or 1, so tell ffmpeg where yours begin: add <b>-start_number 1234</b> before <b>-i</b>, with the number of your first file. Or use a glob: <b>-pattern_type glob -i 'img_*.jpg'</b> (not on the Windows builds). Add <b>-vf scale=1920:1080</b> to shrink 24 MP frames to 1080p.",
-    "Flicker left over? ffmpeg's <b>deflicker</b> filter averages brightness across neighbouring frames of the finished clip: <b>-vf deflicker=mode=pm:size=10</b>.",
+    "Camera file numbers don't start at 0 or 1, so tell ffmpeg where yours begin: add <b>-start_number 1234</b> before <b>-i</b>, with the number of your first file. Or use a glob: <b>-pattern_type glob -i 'img_*.jpg'</b> (not on the Windows builds). Add <b>-vf scale=-2:1080</b> to shrink 24 MP frames to 1080 lines; the -2 keeps the 3:2 shape.",
+    "Flicker left over? ffmpeg's <b>deflicker</b> filter averages brightness across neighbouring frames of the finished clip: <b>-vf deflicker=mode=pm:size=10</b>. Scaling as well? Join the filters with a comma in one -vf: <b>-vf scale=-2:1080,deflicker=mode=pm:size=10</b>. Only the last -vf counts, so a second one replaces the first.",
     "A free editor works too. <b>DaVinci Resolve</b>'s free version tops out at 3840 × 2160, and <b>Shotcut</b> is free and open source with an image-sequence option. Neither has been tested here on a T7 sequence."],
    try:{text:"Take your 20-frame test sequence from the earlier sections, number it, and run the ffmpeg command at 24 fps. How long is the clip, and is it the length you expected?",link:"#level-5"}}]}
 ],

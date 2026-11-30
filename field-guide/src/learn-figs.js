@@ -460,7 +460,7 @@ function tlState(P,s){const sub=TLS[s.sub],iv=TLG[s.iv],fps=TLFPS[s.fps],sh=s.sh
   // the run starts 20 minutes before sunset, still too bright for a long shutter (B&H: "The only real solution to this is an ND filter"); no stop count: no sourced sunset metering
   if(sub.id==="sunset"&&s.sh!==0)warn.push([`Before sunset, a ${sec(sh)} shutter needs an ND filter`,K.orange]);
   if(pl.overBatteries)warn.push([`Needs ${nb} batteries, you have ${TLC.batteries}`,K.red]);
-  if(!pl.utilityOk)warn.push([`Under ${TLC.utilityMinInterval} s needs gphoto2 or a wired intervalometer`,K.gold]);
+  if(!pl.utilityOk)warn.push([`Stills under ${TLC.utilityMinInterval} s need gphoto2 or a wired intervalometer`,K.gold]);
   const clipV=pl.clipS<10?pl.clipS.toFixed(1)+" s":pl.clipS<120?Math.round(pl.clipS)+" s":dec1(pl.clipS/60)+" min",gb=x=>(x<100?x.toFixed(1):String(Math.round(x)))+" GB";
   P.rows=[[[n0(pl.frames),K.ink,1],[" frames in ",K.mute],[durTxt(s.min),K.ink,1],[" make a ",K.mute],[clipV,K.gold,1],[` clip at ${fps} fps`,K.mute]],
    [["Card: ",K.mute],[gb(pl.gb),K.ink,1],[" as RAW or ",K.mute],[gb(jpg),K.ink,1],[" as JPEG",K.mute]],
@@ -511,6 +511,13 @@ function tlFrame(g,P,i){const id=P.id,tau=i*P.iv,m=-20+tau/60,t=id==="sunset"?su
   g.fillStyle="rgba(255,255,255,.16)";g.fillRect(0,VH-6,W,6);g.fillStyle=K.gold;g.fillRect(0,VH-6,W*(i+1)/P.frames,6);
   g.restore();}
 const TLMOUNT=new WeakMap();
+// the warnings are drawn on the canvas, so a polite live region (visually hidden) reads them out when they change;
+// it turns live a moment after it is filled, so mounting the figure doesn't announce anything
+function tlSay(fig,warn){const t=warn.length?(warn.length>1?"Warnings: ":"Warning: ")+warn.map(w=>w[0]).join(". ")+".":"";let r=fig.querySelector(".tlsay");
+  if(!r){r=document.createElement("p");r.className="tlsay";r.textContent=t;
+    r.style.cssText="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap";fig.append(r);
+    setTimeout(()=>{r.setAttribute("role","status");r.setAttribute("aria-live","polite");},0);return;}
+  if(r.textContent!==t)r.textContent=t;}
 const tlsim={anim:true,
  ctl:[{k:"sub",type:"seg",opts:TLS.map(x=>x.label),v:0},
   {k:"iv",type:"range",min:0,max:TLG.length-1,step:1,v:TLG.indexOf(TLS[0].def),fmt:i=>"every "+TLG[i]+" s"},
@@ -535,7 +542,7 @@ const tlsim={anim:true,
   if(P.sub!==undefined&&P.sub!==s.sub){s.iv=TLG.indexOf(TLS[s.sub].def);s.t=0;const r=fig&&fig.querySelector(".figctl input[type=range]");   // a new subject starts at its usual gap
    if(r){const f=this.ctl[1].fmt(s.iv);r.value=s.iv;r.nextElementSibling.textContent=f;r.setAttribute("aria-label",f);}}
   P.sub=s.sub;const key=[s.sub,s.iv,s.sh,s.ex,s.min,s.fps].join();
-  if(key!==P.key){P.key=key;P.i=-1;tlState(P,s);tlStrip(g,P);if(P.id==="sunset"){const hi=sunT(P.info.mEnd);tlWarm(TLK.filter((q,j)=>q>=.44&&(q<=hi||TLK[j-1]<hi)));}if(fig){fig.dataset.warn=P.warn.map(w=>w[0]).join(" | ");fig.dataset.readout=P.readout;}}
+  if(key!==P.key){P.key=key;P.i=-1;tlState(P,s);tlStrip(g,P);if(P.id==="sunset"){const hi=sunT(P.info.mEnd);tlWarm(TLK.filter((q,j)=>q>=.44&&(q<=hi||TLK[j-1]<hi)));}if(fig){fig.dataset.warn=P.warn.map(w=>w[0]).join(" | ");fig.dataset.readout=P.readout;tlSay(fig,P.warn);}}
   this.info=P.info;const i=Math.floor((s.t||0)*P.fps)%P.frames;if(i===P.i)return;P.i=i;if(fig)fig.dataset.clipFrame=i;tlFrame(g,P,i);}};
 
 /* ---------- mounting ---------- */

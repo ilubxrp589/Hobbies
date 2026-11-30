@@ -9,7 +9,7 @@ Live copy: https://hobbies.halcyon-names.io
 - **Inside the camera:** a 3D teardown of the T7 (three.js). Pull it apart, follow the light path, and fire the shutter.
 - **Atlanta photo path:** six levels from camera fluency to a portfolio, each with lessons, interactive drawn figures and field assignments at real Atlanta spots.
 - **Mini 5 Pro drone:** a 3D teardown of the drone, plus guided shots flown in a 3D city, valley and farm.
-- **Understanding photography:** the *why* behind exposure, lenses, focus, motion and the night sky, with diagrams you can move and a settings cheat sheet.
+- **Understanding photography:** the *why* behind exposure, lenses, focus, motion, the night sky and timelapse, with diagrams you can move and a settings cheat sheet.
 
 All illustrations are drawn in code. The page has no photos.
 
