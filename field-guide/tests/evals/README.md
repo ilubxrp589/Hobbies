@@ -16,4 +16,5 @@ The runner that drives the browser and takes the screenshots is not part of this
 | `learn-why.json` | The photo path's "Why? →" links and lesson figures |
 | `path-figs.json` | Every photo path lesson figure paints |
 | `path-why-back.json` | After "Why? →" and Back, the same path lesson is still open |
+| `path-timelapse.json` | The photo path's timelapse work: one assignment on each level with its own tag, a "Timelapse:" lesson on each level whose "Why? →" link lands on a real Learn section, and no sideways scroll (run it at desktop and 390 px) |
 | `tabs-mid-width.json` | The four tabs stay on one line with no sideways scroll at in-between widths (run it at 700 and 820 px) |
