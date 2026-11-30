@@ -17,10 +17,13 @@
 .pip .rec{position:absolute;left:12px;top:-24px;font:500 11px/1 var(--mono);color:var(--fg);letter-spacing:.08em;white-space:nowrap}
 .pip .rec i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff3b30;margin-right:6px;vertical-align:1px;box-shadow:0 0 6px #ff3b30}
 .pip .telem{position:absolute;left:10px;right:10px;bottom:8px;font:500 10.5px/1.2 var(--mono);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Hyperlapse shots: how much time one second of the clip holds */
+.pip .tlb{position:absolute;right:8px;top:8px;padding:2px 6px;border-radius:3px;background:rgba(0,0,0,.5);font:500 10px/1.35 var(--mono);color:#fff;white-space:nowrap;letter-spacing:.02em}
+@media (max-width:700px){.pip .tlb{right:6px;top:6px;padding:1px 5px;font-size:9.5px}.pip .tlb .k{display:none}}
 .ceil{position:absolute;left:0;top:0;z-index:2;pointer-events:none;font:500 11px/1 var(--mono);color:var(--accent);letter-spacing:.06em;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .shotitem.done .tag{color:var(--ok,#7ad48a)}
 .shotitem .tag{white-space:nowrap}
-/* shot picker: one dropdown instead of a 16-row list */
+/* shot picker: one dropdown instead of a 19-row list */
 .shotpick{gap:8px}
 .dd{display:flex;flex-direction:column}
 .ddbtn{all:unset;scroll-margin-top:64px;cursor:pointer;display:grid;grid-template-columns:24px minmax(0,1fr) auto 12px;align-items:center;gap:8px;box-sizing:border-box;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--raise);font-size:14px;font-weight:600}
@@ -61,7 +64,7 @@
       <div class="pill hint" id="dhint" hidden><span>Sensors show when assembled</span><button id="dAssemble" type="button">Assemble</button></div>
       <div class="pill tourpill" id="dTourPill"><span>New to drones?</span><button id="dTour2" type="button">Follow a flight</button></div>
       <div class="tip" id="dtip" hidden></div>
-      <div class="pip" id="dpip" hidden><span class="rec"><i></i>DRONE CAMERA</span><span class="telem" id="dTelem"></span></div>
+      <div class="pip" id="dpip" hidden><span class="rec"><i></i>DRONE CAMERA</span><span class="tlb" id="dTlBadge" hidden><span class="k" id="dTlBadgeK"></span><span id="dTlBadgeV"></span></span><span class="telem" id="dTelem"></span></div>
       <div class="ceil" id="dCeil" hidden>400 ft ceiling (122 m)</div>
       <div class="dfail" id="dFail" hidden>This view needs WebGL, which this browser has turned off. The shot ideas still work: switch to Shot ideas in the panel.</div>
     </div>
@@ -138,7 +141,7 @@
 
     <div id="dShots" hidden>
       <section class="block shotpick">
-        <div class="row"><div class="label" id="dShotLabel">Sixteen shots, flown for you</div><span class="sub" id="dShotCount"></span></div>
+        <div class="row"><div class="label" id="dShotLabel">Nineteen shots, flown for you</div><span class="sub" id="dShotCount"></span></div>
         <div class="dd" id="dShotDD">
           <button class="ddbtn" id="dShotBtn" type="button" aria-expanded="false" aria-controls="dShotList" aria-labelledby="dShotLabel dShotBtnT"><span class="n" id="dShotBtnN"></span><span class="t" id="dShotBtnT">Pick a shot</span><span class="k" id="dShotBtnK"></span><span class="chev" aria-hidden="true"></span></button>
           <div class="ddlist" id="dShotList" hidden></div>

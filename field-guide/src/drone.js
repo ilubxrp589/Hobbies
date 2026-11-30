@@ -510,13 +510,14 @@ function buildCity(){
       geo.translate(0,h/2,0);
       const wm=wallMats[Math.floor(r()*wallMats.length)];
       const b=new THREE.Mesh(geo,[wm,wm,roofMat,roofMat,wm,wm]); b.position.set(cx+ox,0.4,cz+oz); g.add(b);
+      if(!CITY.tall||h>CITY.tall.h) CITY.tall={x:cx+ox,z:cz+oz,h};   // the Hyperlapse Circle orbits the tallest tower
       if(h>150){ const sp=mesh(new THREE.ConeGeometry(Math.min(w,d)*0.42,h*0.12,4),new THREE.MeshStandardMaterial({color:0xd8ab4f,roughness:0.35,metalness:0.8,emissive:0xffb347,emissiveIntensity:0}),[cx+ox,0.4+h+h*0.06,cz+oz],[0,Math.PI/4,0]); winMats.push(sp.material); g.add(sp); }
       if(h>90){ const bm=new THREE.MeshBasicMaterial({color:new THREE.Color(3,0.4,0.3)}); cityLightMats.push(bm); const be=mesh(new THREE.SphereGeometry(1.2,8,6),bm,[cx+ox,0.4+h+(h>150?h*0.12:0)+1,cz+oz]); be.layers.enable(GLOW); g.add(be); }
     }
   }
   // park: lawn, lake, a line of big trees along its north edge (the reveal climbs over them)
   const lawn=mesh(new THREE.PlaneGeometry(P.x1-P.x0+80,P.z1-P.z0+90),new THREE.MeshStandardMaterial({color:0x3f5a32,roughness:1}),[(P.x0+P.x1)/2,0.3,(P.z0+P.z1)/2+10],[-Math.PI/2,0,0]); g.add(lawn);
-  const lake=mesh(new THREE.CircleGeometry(70,48),new THREE.MeshStandardMaterial({color:0x2c4a5e,roughness:0.08,metalness:0.6}),[-300,0.45,370],[-Math.PI/2,0,0]); lake.scale.set(1.5,1,1); g.add(lake);
+  const lake=mesh(new THREE.CircleGeometry(70,48),new THREE.MeshStandardMaterial({color:0x2c4a5e,roughness:0.08,metalness:0.6}),[-300,0.45,370],[-Math.PI/2,0,0]); lake.scale.set(1.5,1,1); g.add(lake); CITY.lake=lake.position.clone();
   const tp=[]; for(let i=0;i<520;i++){ const x=P.x0-30+r()*(P.x1-P.x0+60), z=P.z0-40+r()*(P.z1-P.z0+80);
     if(Math.hypot((x+300)/1.5,z-370)<78) continue; const edge=z<P.z0+70; if(!edge&&r()<0.45) continue; tp.push([x,z,(edge?16:11)+r()*7]); }
   g.add(treeField(tp,'summer',r));
@@ -746,9 +747,18 @@ const MOVES={
   // patterns: straight down where a tree line's shadows stripe a hay field full of round bales (and one friend)
   shadows(t){ return {p:new V3(lerp(-300,-165,t),62,162),yaw:-90*DEG,pitch:-90*DEG}; },   // 24 m to one side of the friend, never above them
   // patterns: straight down over a winding creek, flying along it so it snakes through the frame
-  ribbon(t){ const x=lerp(-230,230,t); return {p:new V3(x,105,-470+6*Math.sin(t*3)),yaw:-90*DEG,pitch:-90*DEG}; }
+  ribbon(t){ const x=lerp(-230,230,t); return {p:new V3(x,105,-470+6*Math.sin(t*3)),yaw:-90*DEG,pitch:-90*DEG}; },
+  // timelapse: a Hyperlapse Circle round the tallest Midtown tower. At a very low speed it flies only a short arc of a wide circle, so it stays over the park lake
+  tlcircle(t){ const c=tlCircle(), a=c.a0+lerp(-7,7,t)*DEG, p=new V3(c.x+Math.sin(a)*c.R,88,c.z+Math.cos(a)*c.R); const l=LOOK(p,c.look); return {p,yaw:l.yaw,pitch:l.pitch}; },
+  // timelapse: a still hover in Free mode above the fog, looking up the valley
+  tlhover(){ const z=205; return {p:new V3(NAT.rx(z),100,z),yaw:0,pitch:-4*DEG}; },
+  // timelapse: one saved Waypoint route up the valley, flown in summer and again in fall
+  tlroute(t){ const z=lerp(80,-100,t), x=NAT.rx(z)+18, dx=NAT.rx(z-5)-NAT.rx(z); return {p:new V3(x,Math.max(0.9,natH(x,z))+95,z),yaw:Math.atan2(-dx,5),pitch:-10*DEG}; }
 };
 function KAYAK(t){ return new V3(lerp(-372,-228,t),0.9,170); }
+// the Circle: centred on the tallest tower, its radius reaching the park lake
+function tlCircle(){ if(CITY.circle) return CITY.circle; const T=CITY.tall, L=CITY.lake, dx=L.x-T.x, dz=L.z-T.z;
+  return CITY.circle={x:T.x,z:T.z,R:Math.hypot(dx,dz),a0:Math.atan2(dx,dz),look:new V3(T.x,T.h*0.45,T.z)}; }
 // where the big view watches each move from: [camera, target]
 const VIEWS={
   reveal:()=>[[-600,190,600],[-220,50,120]],
@@ -766,7 +776,10 @@ const VIEWS={
   ridge:()=>{ const R=ridgeSetup(), c=R.H.clone().addScaledVector(R.d,55), p=c.clone().addScaledVector(R.side,230).addScaledVector(R.d,60); p.y=R.H.y+90; return [[p.x,p.y,p.z],[c.x,R.H.y,c.z]]; },
   rows:()=>[[80,300,230],[-30,40,-165]],
   shadows:()=>[[-40,230,430],[-235,25,180]],
-  ribbon:()=>[[60,250,-160],[0,30,-470]]
+  ribbon:()=>[[60,250,-160],[0,30,-470]],
+  tlcircle:()=>{ const c=tlCircle(), ux=Math.sin(c.a0), uz=Math.cos(c.a0), d=c.R+340, m=c.R*0.5; return [[c.x+ux*d-uz*170,240,c.z+uz*d+ux*170],[c.x+ux*m,70,c.z+uz*m]]; },
+  tlhover:()=>{ const x=NAT.rx(215); return [[x+360,200,560],[x,55,170]]; },
+  tlroute:()=>{ const x=NAT.rx(-10)+18; return [[x+340,330,250],[x,40,-10]]; }
 };
 function camDir(yaw,pitch){ return new V3(-Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)); }
 
@@ -783,7 +796,8 @@ function applyTod(k,shot){
   hemi.color.setHex(T.hemi[0]); hemi.groundColor.setHex(T.hemi[1]); hemi.intensity=T.hemi[2];
   winMats.forEach(m=>m.emissiveIntensity=T.win);
   cityLightMats.forEach(m=>{ m.opacity=T.lights; m.transparent=true; m.visible=T.lights>0.01; });
-  if(NAT.fog) NAT.fog.visible=k==='fog';
+  if(NAT.fog){ NAT.fog.visible=k==='fog'; NAT.fog.position.y=0;   // a timelapse shot sinks and thins the fog sheets: put them back
+    NAT.fog.children.forEach(f=>{ const u=f.userData; if(u.op0==null) u.op0=f.material.opacity; else f.material.opacity=u.op0; }); }
   if(NAT.forest) setSeason(NAT.forest,k==='fall'?'fall':'summer');
 }
 function setStudio(on){
@@ -792,10 +806,79 @@ function setStudio(on){
   else { scene.environment=null; if(bloomPass){ bloomPass.strength=0.8; } }
 }
 
+/* ---------- Hyperlapse shots: time passes while the drone flies ----------
+   applyTodMix(a,b,k) blends two TOD presets, k from 0 to 1 over the shot. A texture set as scene.background is turned into
+   a cube map once and cached, so it can't be repainted; instead the blended sky is painted into one small CanvasTexture on a
+   dome that follows whichever camera is drawing, and repainted only when k has moved more than 0.01. Reflections stay on
+   the first preset's PMREM map until halfway, then switch to the second's: both are built when the shot is picked, never
+   per frame. Nothing in the per-frame path allocates. Leaving the shot runs the plain applyTod, so no blend survives. */
+const TL_FPS=24, TL_TRAFFIC=8;   // the app's clip in the Mini 5 Pro tutorial is 24 fps; traffic runs 8× on these shots
+const TL={on:false,a:null,b:null,k:-1,skyK:-1,speed:1,cloudT:0,fog:new THREE.Fog(0xffffff,1,2),cloudCol:new THREE.Color(),cloudOp:0,fs:null,ff:null};
+const CLOUD_TINT={day:['#f2f3f6',0.85],golden:['#fff3e6',0.8],blue:['#4e4b6c',0.6],fog:['#e6e1e2',0.8],fall:['#f2f3f6',0.85]};   // lit and light by day, dark against a blue-hour sky
+const PRE={};
+function pre(k){ if(PRE[k]) return PRE[k]; const T=TOD[k], C=CLOUD_TINT[k]||CLOUD_TINT.day, sk=skyFor(k).image;
+  return PRE[k]={rows:sk.getContext('2d').getImageData(0,0,1,sk.height).data,   // the plain sky's own pixels, zenith to nadir
+    fog:new THREE.Color(T.fog),sun:new THREE.Color(T.sun[0]),dir:new V3(T.sunDir[0],T.sunDir[1],T.sunDir[2]),hemi:new THREE.Color(T.hemi[0]),ground:new THREE.Color(T.hemi[1]),cloud:new THREE.Color(C[0]),cloudOp:C[1]}; }
+const skyCanvas=document.createElement('canvas'); skyCanvas.width=2; skyCanvas.height=512;
+const skyCtx=skyCanvas.getContext('2d'), skyImg=skyCtx.createImageData(2,512);
+const skyMix=new THREE.CanvasTexture(skyCanvas); skyMix.encoding=THREE.sRGBEncoding; skyMix.generateMipmaps=false; skyMix.minFilter=THREE.LinearFilter;
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(3000,24,48),new THREE.MeshBasicMaterial({map:skyMix,side:THREE.BackSide,fog:false,depthTest:false,depthWrite:false}));
+skyDome.renderOrder=-10; skyDome.frustumCulled=false; skyDome.visible=false; world.add(skyDome);
+// clouds: a few soft sprites high above the ridges, ahead of the drone camera, racing across its view. Shaded undersides keep them readable on a pale sky
+const cloudTex=canvasTex(256,128,(x,w,h)=>{ const rr=rng(23); for(let i=0;i<30;i++){ const px=w*(0.2+0.6*rr()), py=h*(0.46+0.18*rr()), rad=h*(0.14+0.2*rr());
+  const g=x.createRadialGradient(px,py,0,px,py,rad); g.addColorStop(0,'rgba(255,255,255,.36)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,w,h); }
+  x.globalCompositeOperation='source-atop'; const sh=x.createLinearGradient(0,h*0.3,0,h*0.85); sh.addColorStop(0,'rgba(150,156,170,0)'); sh.addColorStop(1,'rgba(140,146,162,.72)'); x.fillStyle=sh; x.fillRect(0,0,w,h); });
+const clouds=new THREE.Group(); clouds.visible=false; world.add(clouds);
+{ const rr=rng(31); for(let i=0;i<7;i++){ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cloudTex,transparent:true,depthWrite:false,fog:false,opacity:0})), w=480+rr()*320;
+  s.scale.set(w,w*0.42,1); s.userData={s:i/7+rr()*0.08,v:0.8+rr()*0.4,h:rr(),e:rr(),op:0.75+rr()*0.25}; clouds.add(s); } }
+const CL={c:new V3(),fwd:new V3(),side:new V3(),top:20,span:5600,speed:220};
+const badgeEl=$('#dTlBadge'), badgeK=$('#dTlBadgeK'), badgeV=$('#dTlBadgeV');
+function setTl(s){
+  const on=!!(s&&s.tlTo&&TOD[s.tlTo]&&TOD[s.tod]);
+  TL.on=on; TL.a=on?s.tod:null; TL.b=on?s.tlTo:null; TL.k=-1; TL.skyK=-1; TL.speed=on?TL_TRAFFIC:1; TL.cloudT=0;
+  skyDome.visible=clouds.visible=on; if(badgeEl) badgeEl.hidden=!on;
+  if(!on) return;
+  pre(s.tod); pre(s.tlTo); envFor(s.tod); envFor(s.tlTo);
+  // the clouds sit ahead of the drone camera's mid-flight view, at heights inside its frame, drifting across it
+  const m=MOVES[s.move](0.5); CL.c.copy(m.p); CL.fwd.set(-Math.sin(m.yaw),0,-Math.cos(m.yaw)); CL.side.set(Math.cos(m.yaw),0,-Math.sin(m.yaw)); CL.top=m.pitch/DEG+44.1/2;
+  if(badgeEl){ badgeK.textContent=s.tlSpan?'Same route · ':'Hyperlapse · '; badgeV.textContent=s.tlSpan||(s.tlGap+' s gap · 1 s = '+s.tlGap*TL_FPS+' s'); }
+}
+function paintSky(ra,rb,k){ const d=skyImg.data, W=skyCanvas.width, H=skyCanvas.height;
+  for(let y=0;y<H;y++){ const j=y*4, r=ra[j]+(rb[j]-ra[j])*k, g=ra[j+1]+(rb[j+1]-ra[j+1])*k, b=ra[j+2]+(rb[j+2]-ra[j+2])*k;
+    for(let x=0;x<W;x++){ const o=(y*W+x)*4; d[o]=r; d[o+1]=g; d[o+2]=b; d[o+3]=255; } }
+  skyCtx.putImageData(skyImg,0,0); skyMix.needsUpdate=true; }
+// summer into fall: crossfade every tree's colour between the two exact sets setSeason paints
+function fadeForest(k){ const cr=NAT.forest.userData.crown;
+  if(!TL.fs){ setSeason(NAT.forest,'summer'); TL.fs=cr.instanceColor.array.slice(); setSeason(NAT.forest,'fall'); TL.ff=cr.instanceColor.array.slice(); }
+  const a=cr.instanceColor.array, s=TL.fs, f=TL.ff, j=1-k; for(let i=0;i<a.length;i++) a[i]=s[i]*j+f[i]*k; cr.instanceColor.needsUpdate=true; }   // exact summer at 0, exact fall at 1
+function applyTodMix(a,b,k){
+  const A=pre(a), B=pre(b), TA=TOD[a], TB=TOD[b]; k=clamp(k,0,1); TL.k=k; todNow=k<0.5?a:b;
+  if(TL.skyK<0||Math.abs(k-TL.skyK)>0.01||((k===0||k===1)&&k!==TL.skyK)){ TL.skyK=k; paintSky(A.rows,B.rows,k); if(NAT.forest&&a!=='fall'&&b==='fall') fadeForest(k); }
+  scene.background=null; scene.environment=envFor(k>0.5?b:a);
+  TL.fog.color.lerpColors(A.fog,B.fog,k); TL.fog.near=lerp(TA.fogN,TB.fogN,k); TL.fog.far=lerp(TA.fogF,TB.fogF,k); scene.fog=TL.fog;
+  sun.color.lerpColors(A.sun,B.sun,k); sun.intensity=lerp(TA.sun[1],TB.sun[1],k); sun.position.lerpVectors(A.dir,B.dir,k).multiplyScalar(1000);
+  hemi.color.lerpColors(A.hemi,B.hemi,k); hemi.groundColor.lerpColors(A.ground,B.ground,k); hemi.intensity=lerp(TA.hemi[2],TB.hemi[2],k);
+  const win=lerp(TA.win,TB.win,k), li=lerp(TA.lights,TB.lights,k);
+  for(let i=0;i<winMats.length;i++) winMats[i].emissiveIntensity=win;
+  for(let i=0;i<cityLightMats.length;i++){ const m=cityLightMats[i]; m.opacity=li; m.visible=li>0.01; }
+  if(NAT.fog&&a==='fog'){ const f=NAT.fog, n=f.children.length; f.visible=k<0.99; f.position.y=-24*k;   // sunrise: the fog sinks and thins
+    for(let i=0;i<n;i++){ const c=f.children[i]; c.material.opacity=c.userData.op0*(1-k)*(1-0.4*k); } }
+  TL.cloudCol.lerpColors(A.cloud,B.cloud,k); TL.cloudOp=lerp(A.cloudOp,B.cloudOp,k);
+}
+function placeClouds(dt){
+  if(st.playing) TL.cloudT+=dt;
+  const n=clouds.children.length, span=CL.span;
+  for(let i=0;i<n;i++){ const sp=clouds.children[i], u=sp.userData;
+    const s=((u.s*span+TL.cloudT*CL.speed*u.v)%span+span)%span, fade=smooth(0,900,s)*smooth(span,span-900,s);
+    const e=Math.max(4,CL.top-2.5-9.5*u.e)*DEG, h=320+180*u.h, d=Math.min(4500,h/Math.tan(e));   // 320–500 m above the drone, inside the top of its frame
+    sp.position.copy(CL.c).addScaledVector(CL.fwd,d).addScaledVector(CL.side,s-span/2); sp.position.y=CL.c.y+h;
+    sp.material.opacity=TL.cloudOp*u.op*fade; sp.material.color.copy(TL.cloudCol); }
+}
+
 /* ---------- shots UI ---------- */
 const SHOTS=(D.shots||[]).filter(s=>MOVES[s.move]);
-const KIND_NAME={city:'City',nature:'Nature',people:'People in places',pattern:'Patterns from above'};
-const KIND_SHORT={city:'City',nature:'Nature',people:'People',pattern:'Patterns'};
+const KIND_NAME={city:'City',nature:'Nature',people:'People in places',pattern:'Patterns from above',timelapse:'Hyperlapse'};
+const KIND_SHORT={city:'City',nature:'Nature',people:'People',pattern:'Patterns',timelapse:'Timelapse'};
 const shotCard=$('#dshot'), pipEl=$('#dpip');
 let progress={}, canTick=()=>false;
 function syncProgress(){ const fg=window.FieldGuide; if(fg){ progress=fg.progress; canTick=fg.canTick; } renderShotList(); if(st.shot) renderShotCard(); }
@@ -844,7 +927,9 @@ document.addEventListener('pointerdown',e=>{ if(!ddList.hidden&&!ddWrap.contains
 function li(t){ const e=document.createElement('li'); e.textContent=t; return e; }
 function renderShotCard(){
   const s=st.shot; shotCard.hidden=!s||st.mode!=='shots'; if(!s) return;
-  const i=SHOTS.indexOf(s), k=$('#dshotKicker'); k.replaceChildren(); const b=document.createElement('b'); b.textContent=String(i+1).padStart(2,'0'); k.append(b,' · '+(KIND_NAME[s.kind]||'')+' · '+s.mode);
+  const i=SHOTS.indexOf(s), k=$('#dshotKicker'); k.replaceChildren(); const b=document.createElement('b'); b.textContent=String(i+1).padStart(2,'0');
+  // the timelapse group's own modes start "Hyperlapse" or "Waypoint", so its kicker names the group "Timelapse"
+  k.append(b,' · '+((s.kind==='timelapse'?KIND_SHORT:KIND_NAME)[s.kind]||'')+' · '+s.mode);
   $('#dshotTitle').textContent=s.title; $('#dshotWhy').textContent=s.why;
   $('#dshotWhere').textContent=s.where; $('#dshotWhen').textContent=s.when;
   $('#dshotSet').textContent=s.settings;
@@ -863,8 +948,10 @@ $('#dshotBig').onclick=e=>{ st.bigPip=!st.bigPip; e.currentTarget.setAttribute('
 function stepShot(d){ const i=SHOTS.indexOf(st.shot); selectShot(SHOTS[(i+d+SHOTS.length)%SHOTS.length].id,true); }
 function selectShot(id,fly){
   const s=SHOTS.find(x=>x.id===id)||SHOTS[0]; if(!s) return;
-  st.shot=s; st.shotT=0; st.playing=true; st.spin=false; $('#dSpin').setAttribute('aria-pressed','false');
-  ensureWorld(s.world); applyTod(s.tod,s);
+  // a Hyperlapse shot under reduced motion opens halfway through its time and holds there until Play
+  const still=!!s.tlTo&&reduceMotion;
+  st.shot=s; st.shotT=still?0.5:0; st.playing=!still; st.spin=false; $('#dSpin').setAttribute('aria-pressed','false');
+  ensureWorld(s.world); applyTod(s.tod,s); setTl(s); if(TL.on) applyTodMix(TL.a,TL.b,st.shotT);
   if(NAT.kayak) NAT.kayak.visible=s.move==='kayak';
   ceilLabel.textContent=s.world!=='nature'?'400 ft ceiling (122 m)':'400 ft above the ground below';
   // the whole route, as a dashed line
@@ -888,7 +975,8 @@ function setMode(m){
   if(m===st.mode) return;
   if(m==='shots'){ partsCam={pos:cam.position.clone(),tgt:controls.target.clone()}; select(null); labelsEl.hidden=true; tip.hidden=true; cap.hidden=true; st.photo=null; $('#dPhoto').disabled=false; setStudio(false);
     controls.minDistance=20; controls.maxDistance=1800; cam.near=1; cam.far=8000; cam.updateProjectionMatrix(); controls.autoRotate=false; st.mode='shots'; selectShot((st.shot&&st.shot.id)||(SHOTS[0]&&SHOTS[0].id),false); }
-  else { setStudio(true); st.mode='parts'; controls.minDistance=6; controls.maxDistance=160; cam.near=0.1; cam.far=6000; cam.updateProjectionMatrix();
+  else { if(TL.on&&st.shot){ setTl(null); applyTod(st.shot.tod,st.shot); }   // leave no blended sky, light or fog behind
+    setStudio(true); st.mode='parts'; controls.minDistance=6; controls.maxDistance=160; cam.near=0.1; cam.far=6000; cam.updateProjectionMatrix();
     const v=partsCam||homeView(); controls.target.copy(v.tgt); cam.position.copy(v.pos); shotCard.hidden=true; renderInfo(); }
   document.querySelectorAll('#dMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode?'true':'false'));
   $('#dParts').hidden=st.mode!=='parts'; $('#dShots').hidden=st.mode!=='shots';
@@ -904,11 +992,13 @@ function route(){ const m=/^#drone-shots/.test(location.hash)?'shots':'parts'; s
 function resize(){ const w=Math.max(1,stage.clientWidth), h=Math.max(1,stage.clientHeight); renderer.setSize(w,h,false); if(composer){ for(const c of [composer,glowComposer]){ c.setPixelRatio(renderer.getPixelRatio()); c.setSize(w,h); } } cam.aspect=w/h; cam.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 function draw(dt){
+  if(skyDome.visible) skyDome.position.copy(cam.position);   // the sky dome is centred on whichever camera draws
   if(!composer){ cam.layers.set(0); cam.layers.enable(MAINONLY); renderer.render(scene,cam); }
   else { const bg=scene.background; scene.background=null; cam.layers.set(GLOW); glowComposer.render(dt); scene.background=bg; cam.layers.set(0); cam.layers.enable(MAINONLY); composer.render(dt); }
   if(st.mode==='shots'&&st.shot){ const r=placePip(), H=stage.clientHeight;
     pipCam.aspect=r.w/r.h; pipCam.fov=st.shot.vertical?71.5:44.1; pipCam.updateProjectionMatrix(); pipCam.layers.set(0);
     renderer.setScissorTest(true); renderer.setScissor(r.x,r.y,r.w,r.h); renderer.setViewport(r.x,r.y,r.w,r.h);
+    if(skyDome.visible) skyDome.position.copy(pipCam.position);
     renderer.render(scene,pipCam);
     renderer.setScissorTest(false); renderer.setViewport(0,0,stage.clientWidth,H); }
 }
@@ -1027,9 +1117,11 @@ function frameShots(dt,now){
   const cs=[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>cen.clone().addScaledVector(right,a*hw).addScaledVector(up,b*hh)), seg=[];
   cs.forEach((c,i)=>{ seg.push(m.p,c,c,cs[(i+1)%4]); });
   viewCone.geometry.dispose(); viewCone.geometry=new THREE.BufferGeometry().setFromPoints(seg);
+  // Hyperlapse: time passes with the shot
+  if(TL.on){ applyTodMix(TL.a,TL.b,t); placeClouds(dt); }
   // city life
   if(s.world==='city'&&CITY.cars){ const hp=[], tp=[], hw=CITY.hwy;
-    CITY.cars.forEach(c=>{ c.f=(c.f+c.sp*dt*(st.playing?1:0))%1; const f=c.lane?c.f:1-c.f, q=along(hw,f), n=c.lane?1:-1; q.x+=n*(5+c.off*0.6); q.y=1.6; (c.lane?hp:tp).push(q); });
+    CITY.cars.forEach(c=>{ c.f=(c.f+c.sp*dt*(st.playing?TL.speed:0))%1; const f=c.lane?c.f:1-c.f, q=along(hw,f), n=c.lane?1:-1; q.x+=n*(5+c.off*0.6); q.y=1.6; (c.lane?hp:tp).push(q); });
     setPts(CITY.head,hp); setPts(CITY.tail,tp); CITY.head.visible=CITY.tail.visible=todNow==='blue'||todNow==='golden'; }
   // the kayak paddles across the lake in step with the shot
   if(s.move==='kayak'&&NAT.kayak){ NAT.kayak.position.copy(KAYAK(t)); const pd=NAT.kayak.userData.paddle; pd.rotation.z=0.55*Math.sin(now*0.0042); pd.rotation.y=0.25*Math.cos(now*0.0042); }
