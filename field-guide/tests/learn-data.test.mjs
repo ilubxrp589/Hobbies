@@ -11,8 +11,8 @@ vm.runInNewContext(code, ctx);
 const L = ctx.window.LEARN && JSON.parse(JSON.stringify(ctx.window.LEARN));
 
 // Task 5's diagram ids (Node has no LearnFigs, so the list is fixed here)
-const FIG_IDS = ['expo', 'fov', 'stand', 'dofcalc', 'handheld', 'motion', 'startrail', 'skycal'];
-const CHAPTERS = ['exposure', 'lenses', 'focus', 'motion', 'night', 'scenes'];
+const FIG_IDS = ['expo', 'fov', 'stand', 'dofcalc', 'handheld', 'motion', 'startrail', 'skycal', 'tlsim'];
+const CHAPTERS = ['exposure', 'lenses', 'focus', 'motion', 'night', 'scenes', 'timelapse'];
 const SECTIONS = [
   'exposure-stops', 'exposure-trade', 'exposure-meter', 'exposure-raw', 'exposure-wb', 'exposure-examples',
   'lenses-focal', 'lenses-crop', 'lenses-perspective', 'lenses-tele', 'lenses-wide',
@@ -20,8 +20,12 @@ const SECTIONS = [
   'motion-handheld', 'motion-is', 'motion-tripod', 'motion-blur', 'motion-long',
   'night-when', 'night-where', 'night-settings', 'night-focus', 'night-trails', 'night-plan',
   'scenes-cards', 'scenes-fix'];
+// chapter 7 keeps the short prefix tl-
+const TL_SECTIONS = ['tl-what', 'tl-interval', 'tl-shutter', 'tl-flicker', 'tl-t7', 'tl-holygrail', 'tl-drone', 'tl-assemble'];
+const PREFIX = { timelapse: 'tl-' };
+const BH = 'https://www.bhphotovideo.com/explora/video/tips-and-solutions/how-to-make-smooth-time-lapses';
 const FIG_AT = { 'exposure-trade': 'expo', 'lenses-focal': 'fov', 'lenses-perspective': 'stand', 'focus-dof': 'dofcalc',
-  'motion-handheld': 'handheld', 'motion-blur': 'motion', 'night-trails': 'startrail', 'night-when': 'skycal' };
+  'motion-handheld': 'handheld', 'motion-blur': 'motion', 'night-trails': 'startrail', 'night-when': 'skycal', 'tl-what': 'tlsim' };
 const READING_URLS = [
   'https://www.markgaler.com/',
   'https://www.photopills.com/articles/milky-way-photography-guide',
@@ -39,19 +43,19 @@ function strings(x, out = []) {
 }
 const nonEmpty = v => typeof v === 'string' && v.trim().length > 0;
 
-test('six chapters in route order', () => {
+test('seven chapters in route order', () => {
   assert.ok(L && Array.isArray(L.chapters), 'window.LEARN.chapters');
   assert.deepEqual(L.chapters.map(c => c.id), CHAPTERS);
-  assert.deepEqual(L.chapters.map(c => c.n), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(L.chapters.map(c => c.n), [1, 2, 3, 4, 5, 6, 7]);
   L.chapters.forEach(c => ['title', 'short', 'lede'].forEach(k => assert.ok(nonEmpty(c[k]), c.id + '.' + k)));
 });
 
 test('every section id is present, unique and belongs to its chapter', () => {
   const ids = sections().map(s => s.id);
   assert.equal(new Set(ids).size, ids.length, 'duplicate section id');
-  assert.deepEqual([...ids].sort(), [...SECTIONS].sort());
+  assert.deepEqual([...ids].sort(), [...SECTIONS, ...TL_SECTIONS].sort());
   sections().forEach(s => {
-    assert.ok(s.id.startsWith(s.ch + '-'), s.id + ' is not in chapter ' + s.ch);
+    assert.ok(s.id.startsWith((PREFIX[s.ch] || s.ch + '-')), s.id + ' is not in chapter ' + s.ch);
     assert.ok(nonEmpty(s.h) && nonEmpty(s.take), s.id + ' needs h and take');
     assert.ok(Array.isArray(s.body) && s.body.length && s.body.every(nonEmpty), s.id + ' needs body paragraphs');
   });
@@ -67,7 +71,7 @@ test('every diagram id is a LearnFigs id, each placed once where the plan puts i
 test('every chapter has a source, an On your T7 list and a Try it', () => {
   L.chapters.forEach(c => {
     assert.ok(c.source && /^https:\/\//.test(c.source.url), c.id + ' source.url');
-    assert.ok(READING_URLS.includes(c.source.url), c.id + ' source is one of the five sites');
+    assert.ok(READING_URLS.includes(c.source.url) || (c.id === 'timelapse' && c.source.url === BH), c.id + ' source is one of the five sites (or B&H for chapter 7)');
     assert.ok(nonEmpty(c.source.name) && nonEmpty(c.source.what), c.id + ' source name/what');
     assert.ok(c.sections.some(s => Array.isArray(s.t7) && s.t7.length && s.t7.every(nonEmpty)), c.id + ' needs a t7 section');
     assert.ok(c.sections.some(s => s.try && nonEmpty(s.try.text)), c.id + ' needs a try section');
@@ -128,4 +132,16 @@ test('short paragraphs, and only the allowed inline HTML', () => {
   html.forEach(t => (t.match(/<\/?([a-zA-Z0-9]+)/g) || []).forEach(tag => {
     assert.ok(/^<\/?(b|i|a|br|small)$/.test(tag), `tag ${tag} in: ${t.slice(0, 80)}`);
   }));
+});
+
+test('timelapse chapter: eight sections in order, tl-t7 has the T7 list, try links as planned', () => {
+  const c = L.chapters.find(x => x.id === 'timelapse');
+  assert.ok(c, 'timelapse chapter');
+  assert.equal(c.title, 'Timelapse');
+  assert.deepEqual(c.sections.map(x => x.id), TL_SECTIONS);
+  const t7 = c.sections.find(x => x.id === 'tl-t7');
+  assert.ok(Array.isArray(t7.t7) && t7.t7.length && t7.t7.every(nonEmpty), 'tl-t7 has t7');
+  const links = { 'tl-t7': '#level-1', 'tl-flicker': '#level-3', 'tl-shutter': '#level-4', 'tl-assemble': '#level-5', 'tl-holygrail': '#level-6' };
+  Object.entries(links).forEach(([id, l]) => assert.equal(c.sections.find(x => x.id === id).try.link, l, id));
+  assert.ok(!/\$|\bUSD\b|dollar/i.test(strings(c).join('\n')), 'no money in chapter 7');
 });

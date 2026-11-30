@@ -3,7 +3,7 @@
      body, t7 and try.text are our own trusted HTML, limited to b, i, a, br and small; try.link is "#level-N" on the photo path.
    scenes: [{id, title, when, lens, mode, aperture, shutter, iso, focus, wb, drive, tripod, why, fixFirst, spot?, flash?}], plain text.
      fixFirst completes "If it's too dark, change this first:"; flash is the trigger setup for a flash scene (\n starts a new line).
-   reading: [{name, url, what}], the five sites.
+   reading: [{name, url, what}], the five sites. Chapter 7's source is B&H Explora (BH), which is not in Further reading.
    Every number here comes from docs/learn-research.md (Canon's manual, lens tests, the EV table, the night-sky
    tables) or from learn-calc.js (field of view, handheld limits, depth of field, NPF and 500-rule times). */
 (function(){
@@ -11,7 +11,8 @@ var AU="https://alphauniverse.com/stories/best-camera-settings-for-epic-landscap
     CIC="https://www.cambridgeincolour.com/tutorials/telephoto-lenses.htm",
     MG="https://www.markgaler.com/",
     PP="https://www.photopills.com/articles/milky-way-photography-guide",
-    WL="https://www.thewanderinglens.com/";
+    WL="https://www.thewanderinglens.com/",
+    BH="https://www.bhphotovideo.com/explora/video/tips-and-solutions/how-to-make-smooth-time-lapses";
 
 window.LEARN={
 chapters:[
@@ -350,7 +351,88 @@ chapters:[
     "Exposure compensation in Av: hold the <b>Av button</b> and turn the Main Dial; each click is a third of a stop.",
     "In M: the Main Dial moves the shutter, and the Av button plus the Main Dial moves the aperture. Three clicks make a stop.",
     "ISO: the top cross key, then the left and right keys or the Main Dial, and SET."],
-   try:{text:"Pick one card and shoot its scene this week. Then make a frame a stop too dark on purpose and fix it two ways: with the card's first change, and with a different setting. Compare the two at 100%.",link:"#level-3"}}]}
+   try:{text:"Pick one card and shoot its scene this week. Then make a frame a stop too dark on purpose and fix it two ways: with the card's first change, and with a different setting. Compare the two at 100%.",link:"#level-3"}}]},
+
+/* ---------- 7. Timelapse ---------- */
+{id:"timelapse",n:7,title:"Timelapse",short:"Photos played as a movie",
+ lede:"A timelapse is a few hundred photos taken minutes or seconds apart, then played back as a short movie. The gap between photos sets how fast the world moves. Shutter, steady settings and a plan for flicker decide whether it looks smooth.",
+ source:{name:"B&H Explora: how to make smooth time-lapses",url:BH,
+  what:"the frame maths, the half-the-gap shutter rule, why Auto modes cause flicker, and the case for ND filters in daylight. Written for any camera, so the T7 notes in this chapter are ours."},
+ sections:[
+  {id:"tl-what",h:"A timelapse is photos played as a movie",fig:"tlsim",
+   take:"The gap between photos sets the speed. Photos needed = clip seconds × frames per second, at 24 or 30.",
+   body:[
+    "Take a photo every few seconds, then play the photos back at 24 or 30 frames a second. Everything speeds up. The gap sets how much: with a photo every 5 s and 24 frames a second, each second of the movie covers 120 s of real life. Multiply the gap by the frame rate.",
+    "The other sum gives the number of photos. Photos = clip seconds × frames per second, so a 10-second clip at 24 fps needs 240. Divide the time you can spend by that number and you have the gap. B&H wants 24 fps for a cinema-smooth look; fewer frames a second starts to look choppy. Common choices are 24 or 30.",
+    "Try the figure below. Pick a subject, move the gap, and watch what each second of the clip covers and how many photos it takes."]},
+
+  {id:"tl-interval",h:"How long a gap for what",
+   take:"Fast things want a short gap: 1 to 3 s for clouds and traffic. Slow things want a long one: 10 to 30 s for shadows and the sun's path.",
+   body:[
+    "These gaps come from ExpertPhotography's guide, checked against B&H and Neil van Niekerk. Fast clouds: about 2 to 3 s. Slow clouds: at least 3 s. Traffic by day: 2 to 3 s. A big, fast crowd: 1 to 2 s; a slower one: 3 to 10 s.",
+    "<b>Sunrise or sunset:</b> 3 to 5 s, shooting from about 20 minutes before the sun rises or sets to 20 minutes after. <b>Night traffic:</b> a shutter of about 5 s and a gap of 6 to 7 s. <b>Stars and the Milky Way:</b> a gap of at least 20 s, with the shutter under 10 s so the stars stay points.",
+    "<b>Shadows crossing the ground:</b> 10 to 15 s. <b>The sun crossing the sky over half a day or more:</b> 20 to 30 s. Slower still: a growing plant, 1 to 2 photos an hour for 1 to 2 months; a building site, 10 to 20 photos a day.",
+    "Your T7 has no built-in timer, and the laptop route starts at 5 s (see the T7 section). Gaps under 5 s, such as 1 to 3 s for clouds or traffic, need gphoto2 or a wired intervalometer."]},
+
+  {id:"tl-shutter",h:"Shutter: about half the gap",
+   take:"For smooth motion, keep the shutter open about half the gap. In daylight that needs an ND filter; at night it comes free.",
+   body:[
+    "B&H's rule: the ideal shutter is about half the gap. A photo every 60 s gets a 30 s shutter. A sharp, frozen frame in every picture makes motion jump, and blur between frames makes it flow. B&H calls this a good starting point, not a hard rule.",
+    "<b>In daylight</b> the light is too strong for a long shutter. B&H says the only real fix is an <b>ND filter</b>, grey glass over the lens that cuts the light. You don't own one, so your daylight shutters will be short. Slow, drifting clouds are the easy case. Fast, sharp things such as cars show the jumpiness most.",
+    "<b>At night</b> a long shutter comes for free, because you need one anyway. Keep the gap longer than the shutter. The T7's longest set shutter is 30 s, and with long exposure noise reduction on, a shot can tie the camera up for as long again.",
+    "The figure in the first section has a shutter switch: 1/250 s, half the gap, or the whole gap. Watch the traffic lights go from jumping dots to flowing trails."],
+   try:{text:"On a tripod at a road at dusk, press the shutter yourself every 10 s with a 5 s shutter for 20 frames, then 20 more with a 1/60 s shutter. Flick through both sets. Which flows?",link:"#level-4"}},
+
+  {id:"tl-flicker",h:"Keep every frame the same",
+   take:"Flicker is brightness changing from frame to frame. Auto modes are the main cause, so set M and touch nothing.",
+   body:[
+    "B&H calls Auto modes the main culprit for flicker. If the camera re-meters every shot, the brightness jumps, and so does Auto ISO. So lock the settings in M and don't touch them once the run begins. Use manual focus, a fixed white balance (or shoot RAW), and switch the lens's image stabiliser off on a tripod.",
+    "<b>Aperture flicker:</b> the T7 keeps the lens iris wide open and closes it to your aperture only for the moment of the shot, so it can land a hair differently each time. Shooting at the widest or the narrowest aperture the lens has can help.",
+    "<b>One trick photographers use:</b> twist the lens just far enough that its contacts lose the camera. It stays mounted, and its iris stays where it was. The cost is that you can't change the aperture while it is twisted, and it hasn't been tested on your lenses. The author of LRTimelapse says he no longer cares about this flicker, because deflicker software in post fixes it.",
+    "<b>Camera settings that get in the way:</b> turn long exposure noise reduction off, because it can double each shot's time. Set auto power off to Disable so the camera doesn't sleep mid-run. Not looking through the viewfinder? Fit the eyepiece cover, or stray light can darken the shots.",
+    "Last, <b>lights can flicker too</b>. Some indoor lights, fluorescent and LED, flicker on their own, and a slow shutter may help."],
+   try:{text:"On a tripod, with a window view or a sky that is changing, press the shutter every 10 s for 20 frames in Av with Auto ISO, then 20 in M with ISO and white balance fixed. Flick through both. Which flickers?",link:"#level-3"}},
+
+  {id:"tl-t7",h:"The T7 has no interval timer",
+   take:"Three ways to get a timelapse out of it: speed up a movie today, run it from a laptop, or add a wired intervalometer.",
+   body:[
+    "Canon's manual has no interval timer or timelapse feature. That leaves three ways.",
+    "<b>1. A movie, sped up.</b> You can do this today with nothing extra. Shoot a 1080p movie in manual exposure at 30p or 24p, then speed it up in a video editor. The speed is the gap × the frame rate, so a 30 fps movie at 30× is a 1 s gap, and a 24 fps one at 120× is 5 s. One clip stops at 4 GB, about 11 minutes, or at 29 min 59 s. The shutter can't be slower than 1/30 s, so motion looks choppier than a stills timelapse.",
+    "<b>2. A laptop on USB.</b> Canon's EOS Utility 3 supports the T7 and has Remote Interval Timer Shooting, from a 5 s gap up to 99 min 59 s. The photos save to the laptop, which has to stay connected and awake, and a short gap may not keep up with the files. For gaps under 5 s, the command-line tool gphoto2 lists the EOS 2000D, the T7's other name: <b>gphoto2 --interval 5 --frames 360 --capture-image-and-download</b>. Canon's Camera Connect phone app has no interval feature.",
+    "<b>3. A wired intervalometer</b> is a small timer that plugs into the camera's remote terminal, the socket Canon's RS-60E3 remote switch uses. You don't own one; it is an option if you do this often.",
+    "<b>Space and power:</b> a RAW photo is 30.3 MB and a JPEG Large/Fine 7.5 MB, so 240 frames come to about 7.3 GB of RAW or 1.8 GB of JPEG. A battery gives 600 shots through the viewfinder but 260 in Live View, so keep Live View off for long runs. At 24 fps, 600 shots make only a 25-second clip. You have 4 batteries, about 2,400 shots on paper."],
+   t7:[
+    "Movie: Mode Dial to the movie mode, then Menu, k1 tab, Movie exposure: Manual. Main Dial for shutter, Av button plus Main Dial for aperture, ISO button for ISO (100 to 6400).",
+    "Keep the camera awake: Menu, 5 tab, Auto power off: Disable. The screen still goes off after 30 minutes of nothing.",
+    "Long exposure noise reduction: Custom Functions, C.Fn-4: set 0 (Off), or it can double each shot's time.",
+    "Eyepiece cover: it hangs on the camera strap. Slide it into the eyepiece groove after you pull off the eyecup. Not needed in Live View or movie shooting."],
+   try:{text:"Today, with nothing extra: set the T7 to movie mode, 1080p 30p, manual exposure, and film a cloudy sky for 5 minutes. Speed the clip up 30× in an editor. What gap does that equal?",link:"#level-1"}},
+
+  {id:"tl-holygrail",h:"Day into night: the holy grail",
+   take:"A shoot that runs from day to night needs the exposure to follow the light. Either step it by hand in M, or shoot Av and deflicker.",
+   body:[
+    "A day-to-night timelapse, the \"holy grail\", is hard because the light changes by many stops. One way is to stay in M and change the shutter or the ISO whenever the exposure has drifted about ⅓ of a stop. The LRTimelapse author says whole-stop steps are enough in most cases and cause less work in post.",
+    "The other way is <b>Av with deflicker afterwards</b>. The camera keeps depth of field the same and changes the shutter as the light changes. That avoids frames lost to over or under exposure but needs more deflicker correction in post.",
+    "<b>LRTimelapse</b> is the usual tool. Its free evaluation has the Holy Grail Wizard and visual deflicker, but is limited to 400 images (a 17-second clip at 24 fps), exports 720p or 1080p H.264 and is not for commercial use. The Wizard works only on sequences shot in M with the shutter and ISO changed. Check that it opens your T7 files before you plan a night around it."],
+   try:{text:"Starting 20 minutes before sunset, press the shutter every 30 s in M. Each time the meter drifts ⅓ stop, step the shutter to follow it. How many steps did 40 minutes take?",link:"#level-6"}},
+
+  {id:"tl-drone",h:"On the Mini 5 Pro",
+   take:"Its Hyperlapse takes the photos and builds the movie. Free, Circle, Course Lock or Waypoint. Land before civil twilight ends.",
+   body:[
+    "The Mini 5 Pro takes photos at your interval and compiles them into a short video. It has four Hyperlapse modes, from a tutorial written for this drone. <b>Free</b>: you fly and tilt the gimbal. <b>Circle</b>: it orbits a subject. <b>Course Lock</b>: it holds its heading and flies a straight line. <b>Waypoint</b>: it follows a route you set. The app shows the interval, length and speed ranges.",
+    "For a still timelapse, hover and use <b>Free</b> without moving; the tutorial author finds Free jumpy otherwise. Set manual exposure and a fixed white balance to avoid colour shifts. You can keep the originals as RAW or JPEG, and the app makes the movie: 4K at 24 fps in the tutorial's examples. Plan on about 15 minutes of actual shooting per battery.",
+    "<b>Waypoint</b> routes are saved, so you can fly the same route again, which the manual says is for seeing seasons change and day-to-night. Check the route for obstacles each time, and set the obstacle avoidance action to Bypass or Brake, or the drone can't avoid anything.",
+    "<b>Land before evening civil twilight ends.</b> The Mini 5 Pro has no anti-collision strobe, and its vision system is unavailable at night. For the later part of a day-to-night shot, use the T7 on the ground. See <a href=\"#drone-shots\">Drone shots</a> for the evening window."]},
+
+  {id:"tl-assemble",h:"Photos to movie, free",
+   take:"darktable develops the photos, ffmpeg turns them into a movie, and its deflicker filter smooths what's left.",
+   body:[
+    "<b>darktable</b> is a free RAW developer. It develops your RAW photos and exports numbered JPEGs. It doesn't make video.",
+    "<b>ffmpeg</b> turns a numbered sequence into a movie. Set the frame rate before the input: <b>ffmpeg -framerate 24 -i img_%04d.jpg -c:v libx264 -pix_fmt yuv420p timelapse.mp4</b>. The pix_fmt part keeps the movie playable on fussy players. Put in your own file names.",
+    "Camera file numbers don't start at 0 or 1, so tell ffmpeg where yours begin: add <b>-start_number 1234</b> before <b>-i</b>, with the number of your first file. Or use a glob: <b>-pattern_type glob -i 'img_*.jpg'</b> (not on the Windows builds). Add <b>-vf scale=1920:1080</b> to shrink 24 MP frames to 1080p.",
+    "Flicker left over? ffmpeg's <b>deflicker</b> filter averages brightness across neighbouring frames of the finished clip: <b>-vf deflicker=mode=pm:size=10</b>.",
+    "A free editor works too. <b>DaVinci Resolve</b>'s free version tops out at 3840 × 2160, and <b>Shotcut</b> is free and open source with an image-sequence option. Neither has been tested here on a T7 sequence."],
+   try:{text:"Take your 20-frame test sequence from the earlier sections, number it, and run the ffmpeg command at 24 fps. How long is the clip, and is it the length you expected?",link:"#level-5"}}]}
 ],
 
 /* ---------- the cheat-sheet cards (plain text), in the order of a day ---------- */
