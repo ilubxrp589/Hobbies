@@ -385,6 +385,26 @@ const FIGS={
 };
 
 /* ---------- mounting ---------- */
+/* An animated spec (anim:true) gets a Play button as its first control (aria-pressed = playing) and st.t, the seconds
+   played, advanced by the real time between frames (at most 0.1 s a step). Its draw runs once per animation frame,
+   only while playing, on screen and in a visible tab; fig.dataset.frames counts those draws. The caption follows
+   the controls, not the frames. It starts paused when the reader prefers reduced motion. */
+function animate(F,fig,g,st,hg,play,id){
+  let playing=!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches),seen=!("IntersectionObserver" in window),raf=0,last=0;
+  fig.dataset.frames="0";
+  const want=()=>playing&&seen&&!document.hidden&&fig.isConnected;
+  const tick=now=>{raf=0;if(!want())return;st.t+=last?Math.min(.1,Math.max(0,(now-last)/1000)):0;last=now;
+    try{F.draw(g,st,hg);}catch(e){console.warn("figure "+(id||"?")+" failed to draw:",e);}
+    fig.dataset.frames=String(+fig.dataset.frames+1);raf=requestAnimationFrame(tick);};
+  const kick=()=>{if(want()){if(!raf){last=0;raf=requestAnimationFrame(tick);}}else if(raf){cancelAnimationFrame(raf);raf=0;}};
+  const show=()=>play.setAttribute("aria-pressed",playing?"true":"false");
+  play.onclick=()=>{playing=!playing;show();kick();};show();
+  // once the figure has been on the page and is taken off it (a new chapter), let go of the observer and the listener
+  let io=null,was=false;const gone=()=>{if(!(was&&!fig.isConnected))return false;if(io)io.disconnect();document.removeEventListener("visibilitychange",vis);return true;};
+  const vis=()=>{if(!gone())kick();};
+  if(!seen){io=new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;if(!gone()){was=was||fig.isConnected;kick();}});io.observe(fig);}
+  document.addEventListener("visibilitychange",vis);was=fig.isConnected;kick();
+}
 /* mountSpec(spec, mount, id) draws any {ctl, cap, draw} spec (the Learn tab's diagrams use it too); id only names it in a warning */
 function mountSpec(F,mount,id){
   if(!F)return;
@@ -394,6 +414,8 @@ function mountSpec(F,mount,id){
   const ctl=document.createElement("div");ctl.className="figctl";const cap=document.createElement("figcaption");
   const st={};F.info={};
   const draw=()=>{try{F.draw(g,st,hg);}catch(e){console.warn("figure "+(id||"?")+" failed to draw:",e);}const txt=F.cap(st,F.info||{});cap.textContent=txt;c.setAttribute("aria-label",txt);};
+  let play=null;if(F.anim){st.t=0;play=document.createElement("button");play.type="button";play.className="tgl play";
+    play.innerHTML='<span aria-hidden="true">▶ </span>Play';ctl.append(play);}
   for(const k of F.ctl){
     if(k.type==="seg"){st[k.k]=k.v;const row=document.createElement("div");row.className="segs";row.setAttribute("role","group");
       k.opts.forEach((o,i)=>{const b=document.createElement("button");b.type="button";b.textContent=o;b.setAttribute("aria-pressed",i===k.v?"true":"false");
@@ -404,7 +426,8 @@ function mountSpec(F,mount,id){
       const out=document.createElement("output");out.textContent=k.fmt(k.v);r.setAttribute("aria-label",k.fmt(k.v));
       let pend=false;r.oninput=()=>{st[k.k]=+r.value;out.textContent=k.fmt(+r.value);r.setAttribute("aria-label",k.fmt(+r.value));if(!pend){pend=true;requestAnimationFrame(()=>{pend=false;draw();});}};
       lab.append(r,out);ctl.append(lab);}}
-  if(F.ctl.length)fig.append(ctl);fig.append(cap);mount.append(fig);draw();
+  if(F.ctl.length||play)fig.append(ctl);fig.append(cap);mount.append(fig);draw();
+  if(play)animate(F,fig,g,st,hg,play,id);
   return fig;
 }
 const build=(id,m)=>mountSpec(FIGS[id],m,id);

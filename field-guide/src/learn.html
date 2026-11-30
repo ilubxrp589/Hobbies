@@ -32,7 +32,7 @@ html.on-learn body{background:var(--pp-paper)}
 #learnView .lnfig[data-fig]:empty::before{content:"";display:block;padding-top:calc((100% - 20px) * 2 / 3 + var(--lnrest,150px))}
 /* --lnrest = each diagram's controls + caption, measured at its default setting */
 #learnView .lnfig[data-fig=expo]{--lnrest:176px} #learnView .lnfig[data-fig=fov]{--lnrest:112px} #learnView .lnfig[data-fig=stand]{--lnrest:171px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:159px}
-#learnView .lnfig[data-fig=handheld]{--lnrest:150px} #learnView .lnfig[data-fig=motion]{--lnrest:133px} #learnView .lnfig[data-fig=startrail]{--lnrest:160px} #learnView .lnfig[data-fig=skycal]{--lnrest:133px}
+#learnView .lnfig[data-fig=handheld]{--lnrest:150px} #learnView .lnfig[data-fig=motion]{--lnrest:133px} #learnView .lnfig[data-fig=startrail]{--lnrest:160px} #learnView .lnfig[data-fig=skycal]{--lnrest:133px} #learnView .lnfig[data-fig=tlsim]{--lnrest:224px}
 #learnView .lnfig .fig{margin:0;padding:10px;display:flex;flex-direction:column;gap:10px}
 #learnView .lnfig canvas{display:block;width:100%;height:auto;border-radius:6px;background:#101216;box-shadow:0 0 0 1px var(--pp-line)}
 #learnView .figctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -69,10 +69,10 @@ html.on-learn body{background:var(--pp-paper)}
   #learnView .lnscene{padding:12px 13px 13px} #learnView .lnset{gap:4px 10px} #learnView .lnset dt{font-size:10.5px} }
 @media (max-width:531px){
   #learnView .lnfig[data-fig=expo]{--lnrest:223px} #learnView .lnfig[data-fig=fov]{--lnrest:122px} #learnView .lnfig[data-fig=stand]{--lnrest:181px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:186px}
-  #learnView .lnfig[data-fig=handheld]{--lnrest:160px} #learnView .lnfig[data-fig=motion]{--lnrest:143px} #learnView .lnfig[data-fig=startrail]{--lnrest:183px} #learnView .lnfig[data-fig=skycal]{--lnrest:143px} }
+  #learnView .lnfig[data-fig=handheld]{--lnrest:160px} #learnView .lnfig[data-fig=motion]{--lnrest:143px} #learnView .lnfig[data-fig=startrail]{--lnrest:183px} #learnView .lnfig[data-fig=skycal]{--lnrest:143px} #learnView .lnfig[data-fig=tlsim]{--lnrest:272px} }
 @media (max-width:461px){
   #learnView .lnfig[data-fig=expo]{--lnrest:257px} #learnView .lnfig[data-fig=fov]{--lnrest:166px} #learnView .lnfig[data-fig=stand]{--lnrest:235px} #learnView .lnfig[data-fig=dofcalc]{--lnrest:225px}
-  #learnView .lnfig[data-fig=handheld]{--lnrest:184px} #learnView .lnfig[data-fig=motion]{--lnrest:160px} #learnView .lnfig[data-fig=startrail]{--lnrest:250px} #learnView .lnfig[data-fig=skycal]{--lnrest:177px} }
+  #learnView .lnfig[data-fig=handheld]{--lnrest:184px} #learnView .lnfig[data-fig=motion]{--lnrest:160px} #learnView .lnfig[data-fig=startrail]{--lnrest:250px} #learnView .lnfig[data-fig=skycal]{--lnrest:177px} #learnView .lnfig[data-fig=tlsim]{--lnrest:336px} }
 </style>
 <div class="lnwrap">
   <header>

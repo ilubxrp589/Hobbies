@@ -11,6 +11,7 @@ The runner that drives the browser and takes the screenshots is not part of this
 | `learn-full.json` | Every Learn chapter renders, every diagram mounts, no page-wide horizontal scroll, and each tab shows only its own view |
 | `learn-shell.json`, `learn-shell-focus.json` | Deep links into the Learn tab, the chapter picker, and the teardown sleeping while Learn shows |
 | `learn-figs.json`, `learn-figs-layout.json`, `learn-figs-shots.json` | Each Learn diagram draws, its reserved space matches its mounted size, and a gallery for screenshots |
+| `learn-tl-sim.json` | The timelapse simulator: it plays, pauses, stops drawing when scrolled away or when the tab is hidden, starts paused under reduced motion, shows the battery warning at 1 s for 120 min, flickers only on Auto, and has no sideways scroll (run it at desktop and 390 px) |
 | `learn-scenes.json` | The scene cheat sheet: every card complete and none wider than the page |
 | `learn-why.json` | The photo path's "Why? →" links and lesson figures |
 | `path-figs.json` | Every photo path lesson figure paints |

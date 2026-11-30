@@ -346,8 +346,198 @@ const skycal={ctl:[{k:"y",type:"seg",opts:["",""],v:0},{k:"mo",type:"range",min:
   if(w){g.strokeStyle="#fff";g.lineWidth=3;const a=txh(w.start.getTime()),b=txh(w.end.getTime());g.strokeRect(a-1,480,Math.max(4,b-a+2),73);}
   for(let h=0;h<=13;h+=3){const x=L0+h/13*(L1-L0);g.fillStyle=K.line;g.fillRect(x-1,556,2,6);T(g,String((18+h)%24).padStart(2,"0")+":00",x,585,23,K.mute,{a:"center"});}}};
 
+/* ---------- 9. timelapse simulator ---------- */
+// A looping clip down the Downtown Connector into Midtown. Clip frame i is the photo taken i × gap seconds into the
+// shoot, so the gap, the shutter and the exposure mode decide what each frame holds (numbers: LearnCalc.tl*).
+// The sky, the skyline and road, the clouds and the stars are drawn once per light level and reused, and a frame is
+// drawn only when the clip reaches a new photo or a control changes.
+const TLS=C.TL_SUBJECTS,TLC=C.TL,TLG=[1,2,3,4,5,6,8,10,15,20,25,30],TLFPS=[24,30];
+const TOP=120,VH=H-TOP,HZ=330,FPX=726,CAMH=16,RCX=-6;   // readout strip, then the clip's frame; skyline base; 18 mm in px; camera 16 m over the road
+const TLT={clouds:.15,traffic:.72,stars:1},TLK=[.15,.44,.5,.55,.62,.72,.8,.9,1];   // each subject's light (the sunset's moves); the light levels drawn ahead
+const ry=(z,up)=>HZ+FPX*(CAMH-(up||0))/z,rx=(z,l)=>W/2+FPX*(RCX+l)/z,rs=z=>FPX/z;   // the road z metres ahead, l metres across, up metres high
+const sunT=m=>m<=0?lerp(.44,.55,(m+20)/20):m<=25?lerp(.55,.72,m/25):lerp(.72,1,clamp((m-25)/35,0,1));   // minutes from sunset to the light, as in the blue-hour figure
+const n0=x=>Math.round(x).toLocaleString("en-US"),dec1=x=>String(Math.round(x*10)/10);
+const durTxt=v=>v<60?v+" min":Math.floor(v/60)+" h"+(v%60?" "+v%60+" min":"");
+const thirds=x=>{const n=Math.round(x*3),w=n/3|0,r=n%3;return (w||!r?String(w):"")+["","⅓","⅔"][r];};
+const tlPoly=(g,pts)=>{pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();};
+const tlBracket=t=>{if(TLK.indexOf(t)>=0)return [t,null,0];let j=1;while(j<TLK.length-2&&t>TLK[j+1])j++;return [TLK[j],TLK[j+1],clamp((t-TLK[j])/(TLK[j+1]-TLK[j]),0,1)];};
+// the sky and, drawn over the stars, a haze that thickens toward the horizon (city glow after dark); quarter size, it is all gradient
+const TLSKY={};
+function tlSky(t){const q=Math.round(t*100);if(TLSKY[q])return TLSKY[q];const p=pal(q/100),nt=clamp((q/100-.6)/.4,0,1);
+  const mk=fn=>{const c=cv(W/4,Math.ceil((HZ+8)/4)),x=X(c);x.scale(.25,.25);fn(x);return c;};
+  const dome=(x,a)=>{if(a<=0)return;x.save();x.translate(W/2,HZ);x.scale(1,.42);const d=x.createRadialGradient(0,0,0,0,0,560);d.addColorStop(0,rgb([176,124,86],a));d.addColorStop(1,rgb([176,124,86],0));x.fillStyle=d;x.fillRect(-W,-720,W*2,720);x.restore();};
+  const sky=mk(x=>{const gr=x.createLinearGradient(0,0,0,HZ);gr.addColorStop(0,rgb(p.top));gr.addColorStop(.75,rgb(mixc(p.top,p.bot,.72)));gr.addColorStop(1,rgb(p.bot));x.fillStyle=gr;x.fillRect(0,0,W,HZ+8);dome(x,.34*nt);});
+  const veil=mk(x=>{const gr=x.createLinearGradient(0,HZ-200,0,HZ);gr.addColorStop(0,rgb(p.bot,0));gr.addColorStop(1,rgb(p.bot,.9));x.fillStyle=gr;x.fillRect(0,HZ-200,W,208);dome(x,.2*nt);});
+  return TLSKY[q]={sky,veil};}
+// the skyline, the banks and the road at one light level, with the windows lit as pal() says
+const TLLAMP=(()=>{const r=rng(61),o=[];for(const z of[60,80,110,150,205,280,380,520,720])for(const sd of[-1,1])o.push({z,l:sd*12.4,arm:-sd*2.2,on:3+r()*10});return o;})();
+const TLZ0=30,TLSPAN=1200,TLLAND={};
+function tlLand(t){if(TLLAND[t])return TLLAND[t];const c=cv(W,VH),g=X(c),p=pal(t),Z1=4e4;
+  city(g,{p,baseY:HZ+3,seed:1,scale:.62,cx:W/2,haze:.32});
+  const gr=g.createLinearGradient(0,HZ,0,VH);gr.addColorStop(0,rgb(mixc(p.ground,p.bot,.3)));gr.addColorStop(1,rgb(mixc(p.ground,[0,0,0],.45)));g.fillStyle=gr;g.fillRect(0,HZ,W,VH-HZ);
+  const tc=mixc(p.tree,p.bot,.3);trees(g,HZ+6,-10,438,{col:tc,size:13,gap:9,seed:3});trees(g,HZ+6,462,W+10,{col:tc,size:13,gap:9,seed:4});
+  // six lanes in a cutting: asphalt, edge lines, lane dashes and a median wall
+  g.fillStyle=rgb(mixc([58,60,68],p.ground,.35));g.beginPath();tlPoly(g,[[rx(TLZ0,-11.9),ry(TLZ0)],[rx(TLZ0,11.9),ry(TLZ0)],[rx(Z1,11.9),ry(Z1)],[rx(Z1,-11.9),ry(Z1)]]);g.fill();
+  const strip=(l,w,z0,z1)=>tlPoly(g,[[rx(z0,l-w),ry(z0)],[rx(z0,l+w),ry(z0)],[rx(z1,l+w),ry(z1)],[rx(z1,l-w),ry(z1)]]);
+  g.fillStyle=rgb(mixc([226,226,214],p.ground,.4),.7);g.beginPath();for(const l of[-11.45,11.45])strip(l,.1,TLZ0,Z1);for(const l of[-7.75,-4.05,4.05,7.75])for(let z=TLZ0;z<700;z+=12)strip(l,.08,z,z+3);g.fill();
+  g.fillStyle=rgb(mixc([120,120,118],p.side,.5));g.beginPath();tlPoly(g,[[rx(TLZ0,.3),ry(TLZ0)],[rx(TLZ0,.3),ry(TLZ0,.85)],[rx(Z1,.3),ry(Z1,.85)],[rx(Z1,.3),ry(Z1)]]);g.fill();
+  g.fillStyle=rgb(mixc([170,170,164],p.side,.4));g.beginPath();tlPoly(g,[[rx(TLZ0,-.3),ry(TLZ0,.85)],[rx(TLZ0,.3),ry(TLZ0,.85)],[rx(Z1,.3),ry(Z1,.85)],[rx(Z1,-.3),ry(Z1,.85)]]);g.fill();
+  // retaining walls 3 m high, then grass banks with trees about 10 m tall set back from the road
+  for(const l of[-12.3,12.3]){g.fillStyle=rgb(mixc([156,152,142],p.side,.5));g.beginPath();tlPoly(g,[[rx(TLZ0,l),ry(TLZ0)],[rx(TLZ0,l),ry(TLZ0,3)],[rx(Z1,l),ry(Z1,3)],[rx(Z1,l),ry(Z1)]]);g.fill();
+    g.fillStyle=rgb(mixc([188,184,172],p.side,.45));g.beginPath();tlPoly(g,[[rx(TLZ0,l),ry(TLZ0,3)],[rx(TLZ0,l+Math.sign(l)*.6),ry(TLZ0,3)],[rx(Z1,l+Math.sign(l)*.6),ry(Z1,3)],[rx(Z1,l),ry(Z1,3)]]);g.fill();}
+  for(const [z,sd] of[[340,5],[170,6],[104,7]]){const sz=10*rs(z),y=ry(z,3),col=mixc(p.tree,p.bot,.14*Math.min(1,120/z));
+    trees(g,y,-40,rx(z,-17)-sz*.4,{col,size:sz,gap:sz*.62,seed:sd});trees(g,y,rx(z,17)+sz*.4,W+40,{col,size:sz,gap:sz*.62,seed:sd+10});}
+  // lamp posts on both edges (their light is drawn each frame)
+  g.strokeStyle=g.fillStyle=rgb(mixc([66,68,76],p.side,.55));g.lineCap="round";
+  for(const L of TLLAMP){const s=rs(L.z),x=rx(L.z,L.l),hx=rx(L.z,L.l+L.arm),hy=ry(L.z,11);g.lineWidth=Math.max(1,.26*s);g.beginPath();g.moveTo(x,ry(L.z));g.lineTo(x,hy);g.lineTo(hx,hy);g.stroke();g.fillRect(hx-.55*s,hy-.1*s,1.1*s,.34*s);}
+  return TLLAND[t]=c;}
+// twelve clouds, five high and slow and seven lower and faster (canvas px a second: a 30 km/h wind some 3 km away); each puffs up
+// and thins over minutes. Their shapes never change with the light, so two light levels crossfade cleanly.
+const TLCC=[[0,[255,255,255],[186,196,210]],[.3,[255,250,240],[188,192,204]],[.44,[255,222,176],[172,156,168]],[.55,[255,166,110],[128,100,126]],[.62,[234,136,126],[90,80,114]],[.72,[128,124,164],[60,66,102]],[.86,[78,72,86],[38,42,60]],[1,[66,56,56],[26,28,38]]];
+const TLCL=(()=>{const r=rng(91),o=[];for(let k=0;k<12;k++){const hi=k<5,w=(hi?150:210)+r()*(hi?140:200);o.push({k,w,h:w*.44,y:hi?18+r()*70:76+r()*118,v:(hi?1.2:2.3)+r()*.8,x0:r()*1400,a:.84+r()*.16,per:300+r()*500,ph:r()*7});}return o;})();
+const TLCLOUDS={clouds:[0,1,2,3,4,5,6,7,8,9,10,11],traffic:[0,2,4,6,9],sunset:[1,3,5,7,8,10],stars:[]},TLCSP={clouds:1,traffic:.55,sunset:.5,stars:0},TLCS={};
+function tlClouds(t){if(TLCS[t])return TLCS[t];let j=0;while(j<TLCC.length-2&&t>TLCC[j+1][0])j++;const a=TLCC[j],b=TLCC[j+1],k=clamp((t-a[0])/(b[0]-a[0]),0,1),lit=mixc(a[1],b[1],k),shade=mixc(a[2],b[2],k),up=t<.4?1:-1;
+  return TLCS[t]=TLCL.map(cl=>{const r=rng(200+cl.k),w=cl.w,h=cl.h,c=cv(Math.ceil(w/2)+10,Math.ceil(h/2)+10),x=X(c);x.scale(.5,.5);x.translate(10,10);
+    const n=6+(r()*4|0),pu=[];for(let j=0;j<n;j++){const u=j/(n-1),s=w*(.08+.11*Math.sin(Math.PI*u))*(.8+r()*.4);pu.push([w*(.1+.8*u)+(r()-.5)*w*.05,h*.8-s*.72-r()*h*.1,s]);}
+    x.fillStyle=rgb(shade);pu.forEach(([px,py,s])=>{x.beginPath();x.ellipse(px,py,s*1.15,s*.82,0,0,7);x.fill();});x.beginPath();x.ellipse(w*.5,h*.78,w*.4,h*.1,0,0,7);x.fill();
+    x.fillStyle=rgb(lit);pu.forEach(([px,py,s])=>{x.beginPath();x.ellipse(px-s*.12,py-up*s*.3,s*.84,s*.54,0,0,7);x.fill();});
+    return blurred(c,2.2);});}
+// a sunset passes through up to eight light levels: draw the ones it needs in idle time, one at a time, before playback reaches them
+function tlWarm(ts){const t=ts.find(q=>!TLLAND[q]||!TLCS[q]);if(t===undefined)return;(window.requestIdleCallback||(f=>setTimeout(f,60)))(()=>{tlLand(t);tlClouds(t);tlWarm(ts);});}
+let TLSCR=null;
+function tlCloudsDraw(g,id,tau,shS,t){const list=TLCLOUDS[id];if(!list.length)return;const [ka,kb,k]=tlBracket(t),A=tlClouds(ka),B=kb&&k>.02?tlClouds(kb):null,sp=TLCSP[id],al=id==="traffic"?.75:1;
+  for(const j of list){const cl=TLCL[j],w=cl.w+20,h=cl.h+20,v=cl.v*sp,span=W+w+60,x=((cl.x0+v*tau)%span+span)%span-w-30,bl=v*shS;
+    if(x>W||x+w+bl<0)continue;g.globalAlpha=al*cl.a*(.62+.38*Math.sin(tau/cl.per*2*Math.PI+cl.ph));
+    if(!B&&bl<2.5){g.drawImage(A[j],x,cl.y,w,h);continue;}
+    // a long shutter smears the cloud along its path (and a sunset crossfades two light levels): an average, built up with "lighter"
+    const n=bl<2.5?1:Math.min(7,Math.ceil(bl/6)+1),cw=Math.ceil(w+bl),ch=Math.ceil(h);if(!TLSCR||TLSCR.width<cw||TLSCR.height<ch)TLSCR=cv(Math.max(cw,TLSCR?TLSCR.width:0),Math.max(ch,TLSCR?TLSCR.height:0));
+    const sx=X(TLSCR);sx.clearRect(0,0,cw,ch);sx.globalCompositeOperation="lighter";
+    for(let q=0;q<n;q++){const dx=n>1?bl*q/(n-1):0;sx.globalAlpha=(B?1-k:1)/n;sx.drawImage(A[j],dx,0,w,h);if(B){sx.globalAlpha=k/n;sx.drawImage(B[j],dx,0,w,h);}}
+    sx.globalCompositeOperation="source-over";sx.globalAlpha=1;g.drawImage(TLSCR,0,0,cw,ch,x,cl.y,cw,ch);}
+  g.globalAlpha=1;}
+// the stars: one field, turned about the celestial pole off the top of the frame (looking north), 15° an hour
+const TLPX=300,TLPY=-170;let TLSTARS=null;
+function tlStars(){if(TLSTARS)return TLSTARS;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const th=OMEGA*7200*1.05;
+  for(let k=0;k<=24;k++){const a=th*k/24,ca=Math.cos(a),sa=Math.sin(a);for(const [x,y] of[[0,0],[W,0],[0,HZ],[W,HZ],[W/2,0],[W/2,HZ]]){const dx=x-TLPX,dy=y-TLPY,qx=TLPX+dx*ca-dy*sa,qy=TLPY+dx*sa+dy*ca;x0=Math.min(x0,qx);y0=Math.min(y0,qy);x1=Math.max(x1,qx);y1=Math.max(y1,qy);}}
+  x0=Math.floor(x0-16);y0=Math.floor(y0-16);const c=cv(Math.ceil(x1+16-x0),Math.ceil(y1+16-y0)),g=X(c),r=rng(5),n=Math.round(c.width*c.height*5e-4);
+  for(let i=0;i<n;i++){const x=r()*c.width,y=r()*c.height,m=Math.pow(r(),2.4),tint=r(),col=tint<.15?[255,214,170]:tint<.3?[196,214,255]:[246,247,255],sz=.7+m*2.2;
+    if(m>.55){const gl=g.createRadialGradient(x,y,0,x,y,sz*4);gl.addColorStop(0,rgb(col,.35));gl.addColorStop(1,rgb(col,0));g.fillStyle=gl;g.fillRect(x-sz*4,y-sz*4,sz*8,sz*8);}
+    g.fillStyle=rgb(col,.35+.65*m);g.beginPath();g.arc(x,y,sz,0,7);g.fill();}
+  return TLSTARS={c,x0,y0};}
+// a headlight or tail-light glow, and the pool a street light throws on the road
+const TLGLOW=(()=>{const c=cv(128,128),g=X(c),d=g.createRadialGradient(64,64,0,64,64,64);d.addColorStop(0,"rgba(255,236,204,1)");d.addColorStop(.12,"rgba(255,226,180,.6)");d.addColorStop(.45,"rgba(255,206,150,.14)");d.addColorStop(1,"rgba(255,200,140,0)");g.fillStyle=d;g.fillRect(0,0,128,128);return c;})();
+// about 150 cars on six lanes at 25-31 m/s: white headlights coming, red tail lights going
+const TLCARS=(()=>{const r=rng(47),o=[];[-9.6,-5.9,-2.2,2.2,5.9,9.6].forEach((l,li)=>{const v=[25,28,31,31,28,25][li];let s=r()*40;
+  while(s<TLSPAN){o.push({l,come:l<0,v:v+(r()-.5)*3,s0:s,ci:(r()*CARC.length)|0});s+=18+r()*60;}});return o;})();
+const tlZ=(c,p)=>{const q=((p%TLSPAN)+TLSPAN)%TLSPAN;return c.come?TLZ0+TLSPAN-q:TLZ0+q;};
+// where a car is during an exposure of shS seconds that starts tau seconds in: one or two [near, far] depth spans, and the depth at the end
+function tlTrack(c,tau,shS){const a=c.s0+c.v*tau,b=a+c.v*shS,k=Math.floor(a/TLSPAN)+1,parts=[];
+  for(const [p0,p1] of b<k*TLSPAN?[[a,b]]:[[a,k*TLSPAN-.01],[k*TLSPAN,b]]){const z0=tlZ(c,p0),z1=tlZ(c,p1);parts.push(z0<z1?[z0,z1]:[z1,z0]);}return {parts,head:tlZ(c,b)};}
+function tlCars(g,tau,shS,lightA,bodyA,dark){
+  const fade=bodyA*4.5/(4.5+28*shS);   // a long exposure leaves only a ghost of each body
+  if(fade>.01){const by=CARC.map(()=>[]);for(const c of TLCARS)by[c.ci].push(c);
+    g.globalAlpha=fade;by.forEach((cs,ci)=>{if(!cs.length)return;g.fillStyle=rgb(mixc(CARC[ci],[14,16,24],dark));g.beginPath();for(const c of cs){const tr=tlTrack(c,tau,shS),za=Math.max(tr.parts[tr.parts.length-1][0],TLZ0+16),zb=Math.max(za,tr.parts[tr.parts.length-1][1])+4.5;
+      if(za>900)continue;const l=c.l;tlPoly(g,[[rx(za,l-.9),ry(za)],[rx(za,l+.9),ry(za)],[rx(za,l+.9),ry(za,1.45)],[rx(zb,l+.9),ry(zb,1.45)],[rx(zb,l-.9),ry(zb,1.45)],[rx(za,l-.9),ry(za,1.45)]]);}g.fill();});g.globalAlpha=1;}
+  if(lightA<.02)return;g.globalCompositeOperation="lighter";
+  // clockwise on screen like arc(), so one nonzero fill unites the trails and head dots without holes
+  const streak=(l,za,zb,wm,up)=>tlPoly(g,[[rx(za,l)-wm*.5*rs(za),ry(za,up)],[rx(zb,l)-wm*.5*rs(zb),ry(zb,up)],[rx(zb,l)+wm*.5*rs(zb),ry(zb,up)],[rx(za,l)+wm*.5*rs(za),ry(za,up)]]);
+  for(const come of[true,false])for(const [col,al,wm,pair] of[[come?[255,222,180]:[255,40,26],.1,2.6,0],[come?[255,232,200]:[255,52,34],.2,1.4,0],[come?[255,250,240]:[255,96,74],.92,.4,1]]){g.fillStyle=rgb(col,al*lightA);g.beginPath();
+    for(const c of TLCARS){if(c.come!==come)continue;const tr=tlTrack(c,tau,shS);if(tr.parts.every(q=>q[1]<TLZ0+12||q[0]>1000))continue;const up=come?.7:.9;
+      for(const sd of pair?[-.65,.65]:[0]){const l=c.l+sd;for(const [za,zb] of tr.parts)if(zb-za>.05&&za<1000)streak(l,Math.max(za,TLZ0+10),Math.max(zb,TLZ0+10),wm,up);
+        if(tr.head>1000)continue;const z=Math.max(tr.head,TLZ0+10),r=wm*.5*rs(z);g.moveTo(rx(z,l)+r,ry(z,up));g.arc(rx(z,l),ry(z,up),r,0,7);}}
+    g.fill();}
+  g.globalCompositeOperation="source-over";}
+// scene brightness: sRGB × 2^(stops ÷ 2.2) (multiply to darken, the frame added to itself to brighten)
+function tlExpose(g,off){if(Math.abs(off)<.005)return;const f=Math.pow(2,off/2.2);
+  if(f<1){const v=255*f;g.globalCompositeOperation="multiply";g.fillStyle=rgb([v,v,v]);g.fillRect(0,0,W,VH);}
+  else{g.globalCompositeOperation="lighter";g.globalAlpha=Math.min(1,f-1);g.drawImage(g.canvas,0,TOP,W,VH,0,0,W,VH);}
+  g.globalCompositeOperation="source-over";g.globalAlpha=1;}
+// the plan for the current controls: numbers, words, warnings and the pre-drawn overlays
+function tlState(P,s){const sub=TLS[s.sub],iv=TLG[s.iv],fps=TLFPS[s.fps],sh=s.sh===0?SH[shIdx(1/250)]:s.sh===1?C.tlHalfShutter(iv):{s:iv,label:iv+'"'};
+  const pl=C.tlPlan({interval:iv,minutes:s.min,fps,shutter:sh.s,raw:true}),jpg=C.tlPlan({interval:iv,minutes:s.min,fps,shutter:sh.s,raw:false}).gb,nb=Math.max(1,Math.ceil(pl.charges-1e-9));
+  const warn=[];if(pl.tooSlow)warn.push(["Shutter as long as the gap: the camera can't keep up",K.red]);
+  if(sub.id==="clouds"&&sh.s>1/250*1.001){const nd=thirds(C.tlNdStops(1/250,sh.s));warn.push([`Daylight at ${sec(sh)} needs ${/^(8|11|18)/.test(nd)?"an":"a"} ${nd}-stop ND filter`,K.orange]);}
+  if(pl.overBatteries)warn.push([`Needs ${nb} batteries, you have ${TLC.batteries}`,K.red]);
+  if(!pl.utilityOk)warn.push([`Under ${TLC.utilityMinInterval} s needs gphoto2 or a wired intervalometer`,K.gold]);
+  const clipV=pl.clipS<10?pl.clipS.toFixed(1)+" s":pl.clipS<120?Math.round(pl.clipS)+" s":dec1(pl.clipS/60)+" min",gb=x=>(x<100?x.toFixed(1):String(Math.round(x)))+" GB";
+  P.rows=[[[n0(pl.frames),K.ink,1],[" frames in ",K.mute],[durTxt(s.min),K.ink,1],[" make a ",K.mute],[clipV,K.gold,1],[` clip at ${fps} fps`,K.mute]],
+   [["Card: ",K.mute],[gb(pl.gb),K.ink,1],[" as RAW or ",K.mute],[gb(jpg),K.ink,1],[" as JPEG",K.mute]],
+   [["Batteries: ",K.mute],[nb+" of "+TLC.batteries,pl.overBatteries?K.red:K.green,1],[` (${TLC.shotsPerCharge} shots each, with Live View off)`,K.mute]]];
+  const mEnd=-20+(pl.frames-1)*iv/60,ev0=C.tlSunsetEV(-20);
+  Object.assign(P,{id:sub.id,iv,fps,frames:pl.frames,shS:sh.s,ex:s.ex,lt:TLT[sub.id],ev0,D:ev0-C.tlSunsetEV(mEnd),warn,readout:P.rows.map(r=>r.map(x=>x[0]).join("")).join(" · ")});
+  P.info={sub,iv,fps,sh,pl,mEnd,D:P.D,npf:C.npf({focalMm:18,fNumber:FST[widest(LENS[0],18)]})};
+  // the warnings, stacked top left
+  P.pills=null;if(warn.length){const sz=27,ph=sz*1.7,c=cv(W,Math.ceil(warn.length*(ph+8))),x=X(c);warn.forEach(([t,col],j)=>pill(x,t,14,j*(ph+8),sz,col));P.pills=c;}
+  // the stars: one star at 100%, enlarged 4×, trailing by the Earth's turn × cos(declination) × focal length ÷ pixel pitch
+  P.loupe=null;if(sub.id==="stars"){const c=cv(400,214),x=X(c),cx=332,cy=68,R=60,L=sh.s*OMEGA*Math.cos(Math.PI/4)*18/(T7.pixelPitchUm/1000)*4,a=-.42,ca=Math.cos(a),sa=Math.sin(a);
+    x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.fillStyle="#080b17";x.fillRect(200,0,200,140);x.lineCap="round";
+    for(const [dx,dy,sz,al] of[[0,0,13,1],[-34,30,6,.55],[30,-34,5,.45]]){x.strokeStyle=rgb([246,247,255],al);x.lineWidth=sz;x.beginPath();x.moveTo(cx+dx-ca*L/2,cy+dy-sa*L/2);x.lineTo(cx+dx+ca*L/2+.01,cy+dy+sa*L/2);x.stroke();}
+    x.restore();x.strokeStyle=K.line;x.lineWidth=3;x.beginPath();x.arc(cx,cy,R,0,7);x.stroke();const ok=sh.s<=P.info.npf;
+    const l1="100% view, enlarged",l2=ok?"stars stay points":"stars start to trail",bw=Math.max(tw(x,l1,24,{w:600}),tw(x,l2,26,{w:800}))+24;
+    x.fillStyle="rgba(10,12,16,.78)";rr(x,392-bw,136,bw,74,10);x.fill();T(x,l1,380,164,24,K.mute,{a:"right"});T(x,l2,380,198,26,ok?K.green:K.gold,{a:"right",w:800});P.loupe=c;}}
+function tlStrip(g,P){g.fillStyle=K.bg;g.fillRect(0,0,W,TOP);g.fillStyle=K.grid;g.fillRect(0,TOP-2,W,2);
+  P.rows.forEach((parts,j)=>{const y=37+j*37;let sz=31;const wd=parts.reduce((a,[t,,b])=>a+tw(g,t,sz,{w:b?800:600}),0);if(wd>W-40)sz=Math.floor(sz*(W-40)/wd);
+    let x=20;for(const [t,col,b] of parts)x+=T(g,t,x,y,sz,col,{w:b?800:600});});}
+// one photo of the clip
+function tlFrame(g,P,i){const id=P.id,tau=i*P.iv,m=-20+tau/60,t=id==="sunset"?sunT(m):P.lt,dusk=clamp((t-.5)/.3,0,1),sk=tlSky(t);
+  g.save();g.translate(0,TOP);g.beginPath();g.rect(0,0,W,VH);g.clip();
+  g.drawImage(sk.sky,0,0,W,sk.sky.height*4);
+  if(id==="sunset"){const p=pal(t),sx=812,sy=HZ+m*.2*FPX*Math.PI/180;   // the sun sinks about 0.2° a minute, and sets 20 minutes in
+    if(m<8){const a=clamp(1-m/8,0,1),gl=g.createRadialGradient(sx,sy,0,sx,sy,170);gl.addColorStop(0,rgb(mixc(p.sun,[255,250,230],.35),.95*a));gl.addColorStop(.18,rgb(p.sun,.5*a));gl.addColorStop(1,rgb(p.sun,0));g.fillStyle=gl;g.fillRect(sx-170,sy-170,340,340);
+      if(m<.3){g.fillStyle=rgb(mixc(p.sun,[255,255,255],.75));g.beginPath();g.arc(sx,sy,6,0,7);g.fill();}}
+    const ag=.55*clamp(1-m/40,0,1)*clamp((m+8)/8,0,1);if(ag>.01){g.save();g.translate(sx,HZ+12);g.scale(1,.5);const gl=g.createRadialGradient(0,0,0,0,0,470);gl.addColorStop(0,rgb(p.sun,ag));gl.addColorStop(1,rgb(p.sun,0));g.fillStyle=gl;g.fillRect(-470,-470,940,470);g.restore();}}
+  const sa=id==="stars"?1:id==="sunset"?clamp((m-35)/25,0,1)*.85:0;
+  if(sa>0){const st=tlStars();g.save();g.beginPath();g.rect(0,0,W,HZ+6);g.clip();g.globalAlpha=sa;g.translate(TLPX,TLPY);g.rotate(-OMEGA*tau);g.translate(-TLPX,-TLPY);g.drawImage(st.c,st.x0,st.y0);g.restore();}
+  if(sa>0)g.drawImage(sk.veil,0,(HZ-200)/4,W/4,52,0,HZ-200,W,208);   // the haze only matters where it hides stars
+  tlCloudsDraw(g,id,tau,P.shS,t);
+  const [la,lb,lk]=tlBracket(t);g.drawImage(tlLand(la),0,0);if(lb&&lk>.01){g.globalAlpha=lk;g.drawImage(tlLand(lb),0,0);g.globalAlpha=1;}
+  // street lights switch on one by one after sunset, then car lights and bodies by the light of the hour
+  const lamp=id==="clouds"?0:id==="sunset"?null:1;g.globalCompositeOperation="lighter";
+  for(const L of TLLAMP){const a=lamp==null?clamp((m-L.on)/1.5,0,1):lamp;if(a<.01)continue;const s=rs(L.z),x=rx(L.z,L.l+L.arm),y=ry(L.z,10.8),R=2.6*s,Q=5*s;
+    g.globalAlpha=a*.9;g.drawImage(TLGLOW,x-R,y-R,R*2,R*2);g.globalAlpha=a*.4;g.drawImage(TLGLOW,x-Q,ry(L.z)-Q*.22,Q*2,Q*.44);}
+  g.globalAlpha=1;g.globalCompositeOperation="source-over";
+  tlCars(g,tau,P.shS,id==="clouds"?0:id==="sunset"?clamp((m+8)/12,0,1):1,id==="clouds"?1:id==="traffic"?.6:id==="sunset"?1-.5*dusk:.4,id==="clouds"?0:id==="sunset"?.85*dusk:.82);
+  // the exposure: Locked keeps the first one, Auto re-meters each frame (±⅓ stop), Ramped follows in ⅓-stop steps and ends a stop down
+  let off=0;if(P.ex===1)off=(rng(i*7+3)()*2-1)/3;else if(id==="sunset"){const d=P.ev0-C.tlSunsetEV(m);off=P.ex===0?-d:Math.max(0,Math.round(3*(d-d/Math.max(P.D,1)))/3)-d;}
+  tlExpose(g,off);
+  if(P.pills)g.drawImage(P.pills,0,14);if(P.loupe)g.drawImage(P.loupe,W-404,8);
+  // where the clip is: seconds of clip, and the real time it stands for
+  const ct=i/P.fps,mm=Math.round(m),rt=id==="sunset"?(mm<0?-mm+" min before sunset":mm?mm+" min after sunset":"sunset"):
+    (tau>=3600?Math.floor(tau/3600)+":"+String(Math.floor(tau%3600/60)).padStart(2,"0"):Math.floor(tau/60))+":"+String(Math.floor(tau%60)).padStart(2,"0")+" into the shoot";
+  const parts=[[ct.toFixed(1)+" s",K.ink,1],[" of clip · ",K.mute],[rt,K.ink,1]],wd=parts.reduce((a,[q,,b])=>a+tw(g,q,27,{w:b?800:600}),0);
+  g.fillStyle="rgba(10,12,16,.74)";rr(g,W-wd-36,VH-60,wd+24,44,10);g.fill();let x=W-wd-24;for(const [q,col,b] of parts)x+=T(g,q,x,VH-29,27,col,{w:b?800:600});
+  g.fillStyle="rgba(255,255,255,.16)";g.fillRect(0,VH-6,W,6);g.fillStyle=K.gold;g.fillRect(0,VH-6,W*(i+1)/P.frames,6);
+  g.restore();}
+const TLMOUNT=new WeakMap();
+const tlsim={anim:true,
+ ctl:[{k:"sub",type:"seg",opts:TLS.map(x=>x.label),v:0},
+  {k:"iv",type:"range",min:0,max:TLG.length-1,step:1,v:TLG.indexOf(TLS[0].def),fmt:i=>"every "+TLG[i]+" s"},
+  {k:"sh",type:"seg",opts:["1/250 s","Half the gap","Whole gap"],v:1},
+  {k:"ex",type:"seg",opts:["Locked (M)","Auto (Av)","Ramped"],v:0},
+  {k:"min",type:"range",min:5,max:120,step:5,v:30,fmt:v=>"for "+durTxt(v)},
+  {k:"fps",type:"seg",opts:TLFPS.map(f=>f+" fps"),v:0}],
+ cap(s,i){if(!i.pl)return "";const pl=i.pl,id=i.sub.id,shw=sec(i.sh)+" shutter"+(s.sh===1?" (half the gap)":s.sh===2?" (the whole gap)":"");
+  const clip=pl.clipS<10?pl.clipS.toFixed(1)+"-second":pl.clipS<120?Math.round(pl.clipS)+"-second":dec1(pl.clipS/60)+"-minute";
+  const head=`${i.iv} s gap, ${shw}: ${n0(pl.frames)} photos make a ${clip} clip`,auto=s.ex===1?"; on Auto the brightness jumps a little from frame to frame: flicker":"";
+  if(id==="sunset"){const me=Math.round(i.mEnd),nw=(n,w)=>n+" "+w+(n===1?"":"s"),mins=v=>v<60?nw(v,"minute"):nw(Math.floor(v/60),"hour")+(v%60?" "+nw(v%60,"minute"):"");
+   const to=me<0?mins(-me)+" before it":me?mins(me)+" after":"sunset itself",dn=stopsTxt(i.D);
+   const ex=s.ex===0?`locked at the first exposure, the last frame is ${dn} darker`+(i.D>=5?", nearly black":""):s.ex===1?"on Auto the brightness holds, but jumps a little from frame to frame: flicker":
+    i.D<1?"ramped, it needs no change: the light falls by less than a stop":"ramped in ⅓-stop steps, it darkens smoothly and ends about 1 stop below the start";
+   return `${head}, from 20 minutes before sunset to ${to}; ${ex}.`;}
+  const r=pl.realPerClipS,real=r<120?r+" seconds":dec1(r/60)+" minutes",step=TLCL[5].v*i.iv;
+  const see=id==="clouds"?(step<14?"the clouds glide":step<45?"the clouds move in small jumps":"the clouds jump from frame to frame"):
+   id==="traffic"?["the car lights are frozen dots that jump about","each car light draws a trail half the way to where the next frame finds it","each trail runs on into the next frame's, so the lights flow without gaps"][s.sh]:
+   `the sky turns ${dec1(15*pl.frames*i.iv/3600)}° about the pole, and at 100% each star `+(i.sh.s<=i.npf?"stays a point":"draws a short trail");
+  return `${head}, and each second of it covers ${real} of ${{clouds:"sky",traffic:"traffic",stars:"night sky"}[id]}; ${see}${auto}.`;},
+ draw(g,s){let P=TLMOUNT.get(g.canvas);if(!P){P={};TLMOUNT.set(g.canvas,P);}const fig=g.canvas.parentNode;
+  if(P.sub!==undefined&&P.sub!==s.sub){s.iv=TLG.indexOf(TLS[s.sub].def);s.t=0;const r=fig&&fig.querySelector(".figctl input[type=range]");   // a new subject starts at its usual gap
+   if(r){const f=this.ctl[1].fmt(s.iv);r.value=s.iv;r.nextElementSibling.textContent=f;r.setAttribute("aria-label",f);}}
+  P.sub=s.sub;const key=[s.sub,s.iv,s.sh,s.ex,s.min,s.fps].join();
+  if(key!==P.key){P.key=key;P.i=-1;tlState(P,s);tlStrip(g,P);if(P.id==="sunset"){const hi=sunT(P.info.mEnd);tlWarm(TLK.filter((q,j)=>q>=.44&&(q<=hi||TLK[j-1]<hi)));}if(fig){fig.dataset.warn=P.warn.map(w=>w[0]).join(" | ");fig.dataset.readout=P.readout;}}
+  this.info=P.info;const i=Math.floor((s.t||0)*P.fps)%P.frames;if(i===P.i)return;P.i=i;if(fig)fig.dataset.clipFrame=i;tlFrame(g,P,i);}};
+
 /* ---------- mounting ---------- */
-const SPECS={expo,fov,stand,dofcalc,handheld,motion,startrail,skycal},IDS=Object.keys(SPECS);
+const SPECS={expo,fov,stand,dofcalc,handheld,motion,startrail,skycal,tlsim},IDS=Object.keys(SPECS);
 IDS.forEach(id=>{const sp=SPECS[id],d=sp.draw;sp.draw=function(g,s,h){try{return d.call(this,g,s,h);}catch(e){errors.push(id+": "+((e&&e.message)||e));throw e;}};});
 function build(id,mount){const sp=SPECS[id];if(!sp||!mount)return null;if(sp.prep)sp.prep();const fig=PF.mountSpec(sp,mount,id);if(fig)fig.classList.add("lnf-"+id);return fig||null;}
 window.LearnFigs={build,has:id=>Object.prototype.hasOwnProperty.call(SPECS,id),ids:IDS,errors};
