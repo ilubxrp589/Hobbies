@@ -405,12 +405,21 @@ function tlClouds(t){if(TLCS[t])return TLCS[t];let j=0;while(j<TLCC.length-2&&t>
 // a sunset passes through up to eight light levels: draw the ones it needs in idle time, one at a time, before playback reaches them
 function tlWarm(ts){const t=ts.find(q=>!TLLAND[q]||!TLCS[q]);if(t===undefined)return;(window.requestIdleCallback||(f=>setTimeout(f,60)))(()=>{tlLand(t);tlClouds(t);tlWarm(ts);});}
 let TLSCR=null;
+// a smeared cloud depends only on the light level, the cloud and its blur length, so it is built once and drawn every frame
+// from here; the cache holds one subject's clouds at one light and one shutter, and starts over when any of those change
+const TLSMEAR={gen:"",m:new Map()};
 function tlCloudsDraw(g,id,tau,shS,t){const list=TLCLOUDS[id];if(!list.length)return;const [ka,kb,k]=tlBracket(t),A=tlClouds(ka),B=kb&&k>.02?tlClouds(kb):null,sp=TLCSP[id],al=id==="traffic"?.75:1;
   for(const j of list){const cl=TLCL[j],w=cl.w+20,h=cl.h+20,v=cl.v*sp,span=W+w+60,x=((cl.x0+v*tau)%span+span)%span-w-30,bl=v*shS;
     if(x>W||x+w+bl<0)continue;g.globalAlpha=al*cl.a*(.62+.38*Math.sin(tau/cl.per*2*Math.PI+cl.ph));
     if(!B&&bl<2.5){g.drawImage(A[j],x,cl.y,w,h);continue;}
     // a long shutter smears the cloud along its path (and a sunset crossfades two light levels): an average, built up with "lighter"
-    const n=bl<2.5?1:Math.min(7,Math.ceil(bl/6)+1),cw=Math.ceil(w+bl),ch=Math.ceil(h);if(!TLSCR||TLSCR.width<cw||TLSCR.height<ch)TLSCR=cv(Math.max(cw,TLSCR?TLSCR.width:0),Math.max(ch,TLSCR?TLSCR.height:0));
+    const n=bl<2.5?1:Math.min(7,Math.ceil(bl/6)+1),cw=Math.ceil(w+bl),ch=Math.ceil(h);
+    if(!B){const gen=id+"|"+ka+"|"+shS;if(TLSMEAR.gen!==gen){TLSMEAR.gen=gen;TLSMEAR.m.clear();}
+      const key=ka+"|"+j+"|"+bl;let sm=TLSMEAR.m.get(key);
+      if(!sm){sm=cv(cw,ch);const sx=X(sm);sx.globalCompositeOperation="lighter";sx.globalAlpha=1/n;for(let q=0;q<n;q++)sx.drawImage(A[j],n>1?bl*q/(n-1):0,0,w,h);TLSMEAR.m.set(key,sm);}
+      g.drawImage(sm,0,0,cw,ch,x,cl.y,cw,ch);continue;}
+    // the sunset's crossfade changes every frame, so it is built afresh each time
+    if(!TLSCR||TLSCR.width<cw||TLSCR.height<ch)TLSCR=cv(Math.max(cw,TLSCR?TLSCR.width:0),Math.max(ch,TLSCR?TLSCR.height:0));
     const sx=X(TLSCR);sx.clearRect(0,0,cw,ch);sx.globalCompositeOperation="lighter";
     for(let q=0;q<n;q++){const dx=n>1?bl*q/(n-1):0;sx.globalAlpha=(B?1-k:1)/n;sx.drawImage(A[j],dx,0,w,h);if(B){sx.globalAlpha=k/n;sx.drawImage(B[j],dx,0,w,h);}}
     sx.globalCompositeOperation="source-over";sx.globalAlpha=1;g.drawImage(TLSCR,0,0,cw,ch,x,cl.y,cw,ch);}
