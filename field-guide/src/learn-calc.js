@@ -227,11 +227,64 @@
     return out;
   }
 
+  // Timelapse facts for the T7 (manual): file sizes, battery life, 1080p movie limits.
+  var TL = { rawMB: 30.3, jpegMB: 7.5, shotsPerCharge: 600, shotsPerChargeLV: 260, batteries: 4,
+             movieMBmin: 340, movieClipMin: 11, utilityMinInterval: 5 };
+
+  var TL_SUBJECTS = [
+    { id: 'clouds',  label: 'Clouds',  interval: [2, 3],   def: 3,  shutterNote: 'about half the gap, so motion blurs a little between frames' },
+    { id: 'traffic', label: 'Traffic', interval: [2, 3],   def: 2,  shutterNote: 'about half the gap, so headlights draw short trails' },
+    { id: 'sunset',  label: 'Sunset',  interval: [3, 5],   def: 4,  shutterNote: 'let the shutter lengthen as the light drops, never past the gap' },
+    { id: 'stars',   label: 'Stars',   interval: [20, 30], def: 20, shutterNote: 'under 10 s so the stars stay points' }
+  ];
+
+  // Plan a timelapse: frames, clip length, card use and battery use.
+  function tlPlan(o) {
+    var frames = Math.floor(o.minutes * 60 / o.interval);
+    var charges = frames / TL.shotsPerCharge;
+    return {
+      frames: frames,
+      clipS: frames / o.fps,
+      realPerClipS: o.interval * o.fps,
+      gb: frames * (o.raw ? TL.rawMB : TL.jpegMB) / 1000,
+      charges: charges,
+      overBatteries: charges > TL.batteries,
+      tooSlow: o.shutter >= o.interval,
+      utilityOk: o.interval >= TL.utilityMinInterval
+    };
+  }
+
+  // Shutter for a timelapse: the longest listed speed at or under half the interval.
+  function tlHalfShutter(interval) { return safeShutter(interval / 2); }
+
+  // ND strength in stops to go from `fromS` to `toS` seconds, to the nearest 1/3 stop.
+  function tlNdStops(fromS, toS) { return Math.round(Math.log(toS / fromS) / Math.LN2 * 3) / 3; }
+
+  // Movie-mode timelapse: clips needed (11 min each), output length, equivalent interval.
+  function tlMovie(o) {
+    return { clips: Math.ceil(o.minutes / TL.movieClipMin), outS: o.minutes * 60 / o.speed, equivInterval: o.speed / o.fps };
+  }
+
+  // Scene EV at `min` minutes from sunset; piecewise linear, clamped outside the anchors.
+  var TL_EV = [[-20, 13], [0, 12], [20, 10], [60, 5]];
+  function tlSunsetEV(min) {
+    if (min <= TL_EV[0][0]) return TL_EV[0][1];
+    for (var i = 1; i < TL_EV.length; i++) {
+      if (min <= TL_EV[i][0]) {
+        var a = TL_EV[i - 1], b = TL_EV[i];
+        return a[1] + (b[1] - a[1]) * (min - a[0]) / (b[0] - a[0]);
+      }
+    }
+    return TL_EV[TL_EV.length - 1][1];
+  }
+
   return {
     T7: T7, LENSES: LENSES, SHUTTERS: SHUTTERS,
     exposureOffsetStops: exposureOffsetStops, fovDeg: fovDeg, handheldLimitS: handheldLimitS, safeShutter: safeShutter,
     dof: dof, rule500: rule500, npf: npf,
     sunAltDeg: sunAltDeg, moonAltDeg: moonAltDeg, moonIllum: moonIllum, coreAltDeg: coreAltDeg,
-    coreWindow: coreWindow, monthGrid: monthGrid
+    coreWindow: coreWindow, monthGrid: monthGrid,
+    TL: TL, TL_SUBJECTS: TL_SUBJECTS, tlPlan: tlPlan, tlHalfShutter: tlHalfShutter, tlNdStops: tlNdStops,
+    tlMovie: tlMovie, tlSunsetEV: tlSunsetEV
   };
 });

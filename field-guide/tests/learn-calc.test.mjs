@@ -173,3 +173,32 @@ test('sun reaches -18 deg within 10 min of the almanac (2026-08-10)', () => {
   near(dusk, 22 * 60 + 1, 10, 'dusk');
   near(dawn, 5 * 60 + 24, 10, 'dawn');
 });
+
+test('tlPlan: 30 min at 3 s, 24 fps, RAW', () => {
+  const p = C.tlPlan({interval:3, minutes:30, fps:24, shutter:1.5, raw:true});
+  assert.equal(p.frames, 600); assert.equal(p.clipS, 25); assert.equal(p.realPerClipS, 72);
+  assert.ok(Math.abs(p.gb - 18.18) < 0.01); assert.equal(p.charges, 1);
+  assert.equal(p.overBatteries, false); assert.equal(p.tooSlow, false); assert.equal(p.utilityOk, false);
+});
+test('tlPlan extremes stay finite', () => {
+  const a = C.tlPlan({interval:1, minutes:120, fps:30, shutter:1, raw:false});
+  assert.equal(a.frames, 7200); assert.equal(a.overBatteries, true); assert.equal(a.tooSlow, true);
+  const b = C.tlPlan({interval:30, minutes:5, fps:24, shutter:15, raw:true});
+  assert.equal(b.frames, 10); assert.ok(Number.isFinite(b.clipS) && Number.isFinite(b.gb));
+});
+test('tlHalfShutter picks the T7 stop at or under half the gap', () => {
+  assert.equal(C.tlHalfShutter(6).s, 2.5);   // half is 3 s; the T7's stops go 2.5", 3.2", so 2.5"
+  assert.equal(C.tlHalfShutter(2).s, 1);
+});
+test('tlNdStops and tlMovie', () => {
+  assert.equal(C.tlNdStops(1/250, 1), 8);
+  assert.deepEqual(C.tlMovie({minutes:10, speed:20, fps:30}), {clips:1, outS:30, equivInterval:20/30});
+});
+test('tlSunsetEV anchors and clamps', () => {
+  assert.equal(C.tlSunsetEV(0), 12); assert.equal(C.tlSunsetEV(-20), 13); assert.equal(C.tlSunsetEV(60), 5);
+  assert.equal(C.tlSunsetEV(-90), 13); assert.equal(C.tlSunsetEV(200), 5); assert.equal(C.tlSunsetEV(10), 11);
+});
+test('TL_SUBJECTS order and defaults inside their ranges', () => {
+  assert.deepEqual(C.TL_SUBJECTS.map(s => s.id), ['clouds','traffic','sunset','stars']);
+  C.TL_SUBJECTS.forEach(s => assert.ok(s.def >= s.interval[0] && s.def <= s.interval[1], s.id));
+});
