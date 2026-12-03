@@ -26,8 +26,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 html.on-path,html.on-path body,html.on-learn,html.on-learn body{height:auto;overflow:visible}
 @media (max-width:520px){ .topnav .brand{display:none} .topnav a{padding:6px 10px;font-size:13px} }
 .topnav .sm{display:none}
-/* the brand and the four long labels need about 775 px (measured with the fallback font); 900 leaves room for the web font */
-@media (max-width:900px){ .topnav .lg{display:none} .topnav .sm{display:inline} }
+/* the brand and the five long labels need about 930 px (measured with the fallback font); 1060 leaves room for the web font */
+@media (max-width:1060px){ .topnav .lg{display:none} .topnav .sm{display:inline} }
+/* the XRP Ledger tab: its own page in a frame, filling the screen under the nav */
+#ledgerView{display:flex;flex-direction:column;height:calc(100vh - 48px - env(safe-area-inset-top,0px));height:calc(100dvh - 48px - env(safe-area-inset-top,0px))}
+#ledgerView[hidden]{display:none}
+#ledgerView .lbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding-block:7px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+#ledgerView .lbar a{color:var(--accent);font-weight:650;text-decoration:none;white-space:nowrap}
+#ledgerView .lbar a:hover{text-decoration:underline}
+#ledgerView iframe{flex:1;min-height:0;width:100%;border:0;display:block;background:#03040a}
 .stage{position:relative;min-width:0;background:var(--stage);overflow:hidden}
 .view{position:absolute;inset:0;overflow:hidden}
 .view::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(0,0,0,.5))}
@@ -138,7 +145,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 /*LEARNSTYLE*/
 </style>
 
-<nav class="topnav" aria-label="Sections"><span class="brand">Field guide</span><a href="#teardown" id="tabTear"><span class="lg">Inside the camera</span><span class="sm">Camera</span></a><a href="#path" id="tabPath"><span class="lg">Atlanta photo path</span><span class="sm">Photo path</span></a><a href="#drone" id="tabDrone"><span class="lg">Mini 5 Pro drone</span><span class="sm">Drone</span></a><a href="#learn" id="tabLearn"><span class="lg">Understanding photography</span><span class="sm">Learn</span></a></nav>
+<nav class="topnav" aria-label="Sections"><span class="brand">Field guide</span><a href="#teardown" id="tabTear"><span class="lg">Inside the camera</span><span class="sm">Camera</span></a><a href="#path" id="tabPath"><span class="lg">Atlanta photo path</span><span class="sm">Photo path</span></a><a href="#drone" id="tabDrone"><span class="lg">Mini 5 Pro drone</span><span class="sm">Drone</span></a><a href="#learn" id="tabLearn"><span class="lg">Understanding photography</span><span class="sm">Learn</span></a><a href="#ledger" id="tabLedger"><span class="lg">XRP Ledger anatomy</span><span class="sm">Ledger</span></a></nav>
 <div class="app" id="tearView">
   <div class="stage" id="stage">
     <div class="view" id="view">
@@ -221,6 +228,10 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 <!--DRONEVIEW-->
 <!--PATHVIEW-->
 <!--LEARNVIEW-->
+<div id="ledgerView" hidden>
+  <div class="lbar"><span>One real XRP Ledger page, from 0% to 100%: every hash re-checked in your browser.</span><a href="ledger-anatomy.html" target="_blank" rel="noopener">Open on its own ↗</a></div>
+  <iframe id="ledgerFrame" title="Ledger Anatomy: one real XRP Ledger, from 0% to 100%" allow="fullscreen"></iframe>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -815,7 +826,7 @@ function startTour(){ introAt=0; if(state.explodeTarget<0.45){ state.explodeTarg
 $('#tourStart').onclick=startTour; $('#tourStart2').onclick=startTour;
 $('#cardNext').onclick=()=>step(1); $('#cardPrev').onclick=()=>step(-1);
 $('#cardClose').onclick=()=>{ select(null); const hv=homeView(); flyTo(hv.tgt,hv.pos); };
-document.addEventListener('keydown',e=>{ if(!state.selected||document.documentElement.classList.contains('on-path')||document.documentElement.classList.contains('on-drone')||document.documentElement.classList.contains('on-learn')||(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))) return;
+document.addEventListener('keydown',e=>{ if(!state.selected||document.documentElement.classList.contains('on-path')||document.documentElement.classList.contains('on-drone')||document.documentElement.classList.contains('on-learn')||document.documentElement.classList.contains('on-ledger')||(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))) return;
   if(e.key==='ArrowRight'){step(1);e.preventDefault();} else if(e.key==='ArrowLeft'){step(-1);e.preventDefault();} else if(e.key==='Escape'){ $('#cardClose').click(); } });
 $('#xray').onclick=e=>{state.xray=!state.xray;e.currentTarget.setAttribute('aria-pressed',state.xray);applyLook();};
 $('#rays').onclick=e=>{state.rays=!state.rays;e.currentTarget.setAttribute('aria-pressed',state.rays);};
@@ -848,7 +859,7 @@ const clock=new THREE.Clock(); let T=0;
 const cap=$('#cap'), hint=$('#hint'), legend=$('#legend'), tourPill=$('#tourPill'), tmpV=new V3();
 function frame(){
   const vcl=document.documentElement.classList;
-  if(vcl.contains('on-path')||vcl.contains('on-drone')||vcl.contains('on-learn')){ clock.getDelta(); requestAnimationFrame(frame); return; }   // another tab is showing: don't spend the GPU
+  if(vcl.contains('on-path')||vcl.contains('on-drone')||vcl.contains('on-learn')||vcl.contains('on-ledger')){ clock.getDelta(); requestAnimationFrame(frame); return; }   // another tab is showing: don't spend the GPU
   const dt=Math.min(clock.getDelta(),0.05), now=performance.now(); T+=dt;
   if(introAt&&now>introAt){ introAt=0; state.slow=true; state.explodeTarget=0.6; renderExplode(); }
   state.explode+=(state.explodeTarget-state.explode)*Math.min(1,dt*(state.slow?2.2:7));
@@ -947,18 +958,21 @@ requestAnimationFrame(frame);
 </script>
 <!--DRONESCRIPT-->
 <script>
-// which tab shows: #path or #level-N is the photo path, #drone… the drone, anything else the camera teardown
+// which tab shows: #path or #level-N is the photo path, #drone… the drone, #learn… the lessons, #ledger the XRP Ledger, anything else the camera teardown
 (function(){
   let was=null;
   function route(){
-    const hs=location.hash, onPath=hs==="#path"||/^#level-[1-6]$/.test(hs), onDrone=/^#drone/.test(hs), onLearn=/^#learn/.test(hs);
-    const view=onPath?"path":onDrone?"drone":onLearn?"learn":"tear", cl=document.documentElement.classList;
-    cl.toggle("on-path",onPath); cl.toggle("on-drone",onDrone); cl.toggle("on-learn",onLearn);
+    const hs=location.hash, onPath=hs==="#path"||/^#level-[1-6]$/.test(hs), onDrone=/^#drone/.test(hs), onLearn=/^#learn/.test(hs), onLedger=hs==="#ledger";
+    const view=onPath?"path":onDrone?"drone":onLearn?"learn":onLedger?"ledger":"tear", cl=document.documentElement.classList;
+    cl.toggle("on-path",onPath); cl.toggle("on-drone",onDrone); cl.toggle("on-learn",onLearn); cl.toggle("on-ledger",onLedger);
     document.getElementById("tearView").hidden=view!=="tear";
     const pv=document.getElementById("pathView"); if(pv) pv.hidden=!onPath;
     const dv=document.getElementById("droneView"); if(dv) dv.hidden=!onDrone;
     const lv=document.getElementById("learnView"); if(lv) lv.hidden=!onLearn;
-    [["tabTear","tear"],["tabPath","path"],["tabDrone","drone"],["tabLearn","learn"]].forEach(([id,v])=>{ const a=document.getElementById(id); if(a) a.setAttribute("aria-current",view===v?"page":"false"); });
+    const xv=document.getElementById("ledgerView"); if(xv) xv.hidden=!onLedger;
+    // the ledger page loads the first time its tab opens (it brings its own 3D scene and data)
+    const xf=document.getElementById("ledgerFrame"); if(onLedger&&xf&&!xf.getAttribute("src")) xf.setAttribute("src","ledger-anatomy.html");
+    [["tabTear","tear"],["tabPath","path"],["tabDrone","drone"],["tabLearn","learn"],["tabLedger","ledger"]].forEach(([id,v])=>{ const a=document.getElementById(id); if(a) a.setAttribute("aria-current",view===v?"page":"false"); });
     if(onDrone&&window.DroneTab) window.DroneTab.start();
     if(was!==null&&view!==was) window.scrollTo(0,0);
     if(onLearn&&window.LearnTab) window.LearnTab.route(hs);
